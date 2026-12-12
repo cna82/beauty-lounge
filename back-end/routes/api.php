@@ -7,9 +7,8 @@ use Illuminate\Support\Facades\Route;
 | API Routes (prefix: /api/v1)
 |--------------------------------------------------------------------------
 |
-| Domain routes are registered per module. This file only wires the
-| shared foundation (health check, version). Add module route files here
-| as each module is implemented.
+| Domain routes are registered per module. This file wires the shared
+| foundation and includes each module's route file.
 |
 */
 
@@ -17,3 +16,5 @@ Route::get('/health', fn () => response()->json([
     'status' => 'ok',
     'version' => 'v1',
 ]));
+
+require __DIR__.'/../app/Modules/Identity/routes.php';

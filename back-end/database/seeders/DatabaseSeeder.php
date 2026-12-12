@@ -10,16 +10,24 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RoleSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Local-only convenience accounts so the panels can be tested before
+        // real staff accounts exist. Never created in production.
+        if (app()->environment('local')) {
+            $admin = User::query()->firstOrCreate(
+                ['phone' => '09120000000'],
+                ['name' => 'مدیر سیستم', 'phone_verified_at' => now()],
+            );
+            $admin->assignRole('admin');
+
+            $expert = User::query()->firstOrCreate(
+                ['phone' => '09121111111'],
+                ['name' => 'کارشناس نمونه', 'phone_verified_at' => now()],
+            );
+            $expert->assignRole('expert');
+        }
     }
 }
