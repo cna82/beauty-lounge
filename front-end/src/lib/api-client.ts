@@ -9,6 +9,8 @@ export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "/api/v1",
   withCredentials: true,
   timeout: 15_000,
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
   headers: {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",
@@ -38,4 +40,12 @@ export function getApiErrorMessage(
   }
 
   return fallback;
+}
+
+export function getApiErrorStatus(error: unknown): number | undefined {
+  if (error instanceof AxiosError) {
+    return error.response?.status;
+  }
+
+  return undefined;
 }
