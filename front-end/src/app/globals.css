@@ -195,6 +195,37 @@
   }
 }
 
+/* Minimal, lightweight motion (all neutralized by the reduced-motion rule below). */
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-content-enter {
+  animation: content-enter var(--duration-slow) ease-out both;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in var(--duration-base) ease-out both;
+}
+
 /* Accessibility: honor the user's reduced-motion preference (WCAG 2.2). */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -5,6 +5,7 @@ import { FileSpreadsheet, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/native-select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DataTable, type Column } from "@/components/data-table";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
 import { PageHeader } from "@/components/page-header";
@@ -163,7 +164,7 @@ export function ReportsPanel() {
         </CardHeader>
         <CardContent className="space-y-3">
           {trendLoading ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">در حال بارگذاری…</p>
+            <Skeleton className="h-72 w-full rounded-xl" />
           ) : (
             <>
               <LazyTrendChart points={trend ?? []} granularity={granularity} />

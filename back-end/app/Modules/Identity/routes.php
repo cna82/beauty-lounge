@@ -20,6 +20,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/me', [AdminController::class, 'me']);
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
     Route::get('/experts', [ExpertController::class, 'index']);
+    Route::get('/experts/{expert}', [ExpertController::class, 'show']);
+    Route::patch('/experts/{expert}', [ExpertController::class, 'update']);
+    Route::put('/experts/{expert}/services', [ExpertController::class, 'syncServices']);
     Route::get('/roles', [UserController::class, 'roles']);
 
     Route::get('/users', [UserController::class, 'index']);
