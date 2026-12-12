@@ -13,11 +13,14 @@
     "typecheck": "tsc --noEmit"
   },
   "lint-staged": {
-    "**/*.{js,jsx,ts,tsx}": [
+    "src/**/*.{ts,tsx}": [
       "eslint --fix",
       "prettier --write"
     ],
-    "**/*.{json,css,md}": [
+    "src/**/*.{css,json,md}": [
+      "prettier --write"
+    ],
+    "*.{json,mjs,ts,md}": [
       "prettier --write"
     ]
   },

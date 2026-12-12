@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
     if (!isDev) return [];
     return [
       {
+        source: "/sanctum/:path*",
+        destination: `${apiProxyTarget}/sanctum/:path*`,
+      },
+      {
         source: "/api/:path*",
         destination: `${apiProxyTarget}/api/:path*`,
       },
