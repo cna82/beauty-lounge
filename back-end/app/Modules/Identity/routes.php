@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Controllers\Admin\AdminController;
+use App\Modules\Identity\Controllers\Admin\ExpertController;
 use App\Modules\Identity\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,4 +18,5 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/me', [AdminController::class, 'me']);
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
+    Route::get('/experts', [ExpertController::class, 'index']);
 });

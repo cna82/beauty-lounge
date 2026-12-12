@@ -12,7 +12,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->call(RoleSeeder::class);
+        $this->call([
+            RoleSeeder::class,
+            ServiceLineSeeder::class,
+        ]);
 
         // Local-only convenience accounts so the panels can be tested before
         // real staff accounts exist. Never created in production.

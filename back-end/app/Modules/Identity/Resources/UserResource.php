@@ -6,25 +6,23 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin User
+ */
 class UserResource extends JsonResource
 {
-    public function __construct(private readonly User $user)
-    {
-        parent::__construct($user);
-    }
-
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->user->id,
-            'name' => $this->user->name,
-            'phone' => $this->user->phone,
-            'email' => $this->user->email,
-            'roles' => $this->user->getRoleNames(),
-            'permissions' => $this->user->getAllPermissions()->pluck('name'),
+            'id' => $this->id,
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'roles' => $this->getRoleNames(),
+            'permissions' => $this->getAllPermissions()->pluck('name'),
         ];
     }
 }
