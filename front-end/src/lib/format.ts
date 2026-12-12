@@ -21,9 +21,11 @@ export function formatJalaliDate(
   options?: Intl.DateTimeFormatOptions,
 ): string {
   const date = typeof value === "string" ? new Date(value) : value;
+  const defaults: Intl.DateTimeFormatOptions = options ? {} : { dateStyle: "medium" };
+
   return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     timeZone: "Asia/Tehran",
-    dateStyle: "medium",
+    ...defaults,
     ...options,
   }).format(date);
 }

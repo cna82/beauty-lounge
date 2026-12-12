@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   CalendarClock,
   CalendarDays,
   LayoutDashboard,
@@ -26,6 +27,7 @@ const navItems = [
   { href: "/admin/services", label: "سرویس‌ها", icon: Sparkles },
   { href: "/admin/scheduling", label: "زمان‌بندی", icon: CalendarClock },
   { href: "/admin/appointments", label: "نوبت‌ها", icon: CalendarDays },
+  { href: "/admin/reports", label: "گزارش‌ها", icon: BarChart3 },
   { href: "/admin/settings", label: "تنظیمات", icon: Settings },
 ];
 
