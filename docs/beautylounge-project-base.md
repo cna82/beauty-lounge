@@ -173,6 +173,14 @@ beautylounge\
 
 استک: Next.js 16 + TypeScript + React 19 + Tailwind v4 + shadcn/ui + TanStack Query + Zustand + Axios + React Hook Form + Zod + Recharts + کتابخانهٔ تاریخ جلالی.
 
+### هویت بصری (CONFIRMED)
+
+- رنگ اصلی برند: **سبز `#445252`**.
+- رنگ مکمل: **طلایی/شامپاینی `#b58a5e`** (برای تاکید و حس پرمیوم).
+- سایدبار پنل‌ها: سبز تیره؛ متن روی آن روشن.
+- لوگو: بعداً از طرف مالک پروژه در فرمت‌های مختلف ارائه و اضافه می‌شود.
+- فونت فارسی: **وزیرمتن**.
+
 ### ساختار پوشه‌ها (هدف)
 
 ```
@@ -391,8 +399,8 @@ app/Modules/
 - **Phase 1 — Product Specification** ✅ (قواعد کسب‌وکار تثبیت شد)
 - **Phase 2 — Architecture** ✅ (این سند)
 - **Phase 3 — Technical Compatibility Audit**: تأیید نسخه‌ها.
-- **Phase 4 — Setup**: ریپو واحد، اسکلت فرانت، اسکلت بک، ابزار کیفیت، کانفیگ Docker سرور.
-- **Phase 5 — Core**: OTP + نشست ۳۰ روزه، نقش/مجوز، RTL و طراحی پایه.
+- **Phase 4 — Setup** ✅: ریپو واحد، اسکلت فرانت، اسکلت بک، ابزار کیفیت، محیط لوکال (PHP/Composer/PostgreSQL). باقی‌مانده: کانفیگ Docker سرور.
+- **Phase 5 — Core** 🟡 (در جریان): OTP + نقش/مجوز + نشست ۳۰ روزه ✅، RTL و طراحی پایه ✅، اسکلت پنل مدیریت ✅. باقی‌مانده: پنل کارشناس/مشتری، ساعات کاری.
 - **Phase 6 — Business Modules**: لاین/سرویس (CRUD داینامیک)، برنامه‌ریزی، موتور رزرو، مالی (بیعانه/ملت)، اعلان، محتوا/گالری.
 - **Phase 7 — Integration**: اتصال کامل + Realtime.
 - **Phase 8 — Testing & Security**.
