@@ -1,0 +1,64 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-client";
+import {
+  createCustomer,
+  deleteCustomer,
+  listCustomers,
+  updateCustomer,
+  type CustomerListParams,
+} from "./api";
+import type { CustomerPayload } from "./types";
+
+export const customerKeys = {
+  list: (params: CustomerListParams) => ["customers", params] as const,
+};
+
+export function useCustomers(params: CustomerListParams) {
+  return useQuery({
+    queryKey: customerKeys.list(params),
+    queryFn: () => listCustomers(params),
+  });
+}
+
+export function useCreateCustomer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CustomerPayload) => createCustomer(payload),
+    onSuccess: () => {
+      toast.success("مشتری ثبت شد.");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
+export function useUpdateCustomer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: CustomerPayload }) =>
+      updateCustomer(id, payload),
+    onSuccess: () => {
+      toast.success("اطلاعات مشتری به‌روزرسانی شد.");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
+export function useDeleteCustomer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => deleteCustomer(id),
+    onSuccess: () => {
+      toast.success("مشتری حذف شد.");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}

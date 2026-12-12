@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Modules\Customer\Controllers\Admin;
+
+use App\Modules\Customer\Models\Customer;
+use App\Modules\Customer\Requests\StoreCustomerRequest;
+use App\Modules\Customer\Requests\UpdateCustomerRequest;
+use App\Modules\Customer\Resources\CustomerResource;
+use App\Modules\Customer\Services\CustomerService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class CustomerController
+{
+    public function __construct(private readonly CustomerService $service) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $query = Customer::query()->with(['serviceLine', 'phones']);
+
+        $search = trim((string) $request->query('search', ''));
+        if ($search !== '') {
+            $query->where(function (Builder $builder) use ($search): void {
+                $builder->where('first_name', 'like', "%{$search}%")
+                    ->orWhere('last_name', 'like', "%{$search}%")
+                    ->orWhere('national_id', 'like', "%{$search}%")
+                    ->orWhere('referrer', 'like', "%{$search}%")
+                    ->orWhere('file_number', 'like', "%{$search}%")
+                    ->orWhereHas('phones', fn (Builder $phone) => $phone->where('phone', 'like', "%{$search}%"));
+            });
+        }
+
+        if (($lineId = $request->integer('service_line_id')) > 0) {
+            $query->where('service_line_id', $lineId);
+        }
+        if (($fileNumber = $request->integer('file_number')) > 0) {
+            $query->where('file_number', $fileNumber);
+        }
+        if ($nationalId = $request->query('national_id')) {
+            $query->where('national_id', 'like', "%{$nationalId}%");
+        }
+        if ($referrer = $request->query('referrer')) {
+            $query->where('referrer', 'like', "%{$referrer}%");
+        }
+        if ($phone = $request->query('phone')) {
+            $query->whereHas('phones', fn (Builder $builder) => $builder->where('phone', 'like', "%{$phone}%"));
+        }
+        if ($birthFrom = $request->query('birth_date_from')) {
+            $query->whereDate('birth_date', '>=', $birthFrom);
+        }
+        if ($birthTo = $request->query('birth_date_to')) {
+            $query->whereDate('birth_date', '<=', $birthTo);
+        }
+
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        $customers = $query->orderByDesc('id')->paginate($perPage)->withQueryString();
+
+        return CustomerResource::collection($customers)->response();
+    }
+
+    public function store(StoreCustomerRequest $request): JsonResponse
+    {
+        $customer = $this->service->create($request->validated());
+
+        return (new CustomerResource($customer->load(['serviceLine', 'phones'])))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(Customer $customer): JsonResponse
+    {
+        return (new CustomerResource($customer->load(['serviceLine', 'phones'])))->response();
+    }
+
+    public function update(UpdateCustomerRequest $request, Customer $customer): JsonResponse
+    {
+        $customer = $this->service->update($customer, $request->validated());
+
+        return (new CustomerResource($customer->load(['serviceLine', 'phones'])))->response();
+    }
+
+    public function destroy(Customer $customer): JsonResponse
+    {
+        $customer->delete();
+
+        return response()->json(['message' => 'مشتری حذف شد.']);
+    }
+}

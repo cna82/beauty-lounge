@@ -20,3 +20,4 @@ Route::get('/health', fn () => response()->json([
 require __DIR__.'/../app/Modules/Identity/routes.php';
 require __DIR__.'/../app/Modules/Service/routes.php';
 require __DIR__.'/../app/Modules/Scheduling/routes.php';
+require __DIR__.'/../app/Modules/Customer/routes.php';

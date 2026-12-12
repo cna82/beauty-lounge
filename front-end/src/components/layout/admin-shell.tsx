@@ -10,6 +10,7 @@ import {
   Settings,
   Sparkles,
   Stethoscope,
+  UserRound,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ import { siteConfig } from "@/config/site";
 const navItems = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/users", label: "کاربران", icon: Users },
+  { href: "/admin/customers", label: "مشتریان", icon: UserRound },
   { href: "/admin/experts", label: "کارشناسان", icon: Stethoscope },
   { href: "/admin/services", label: "سرویس‌ها", icon: Sparkles },
   { href: "/admin/scheduling", label: "زمان‌بندی", icon: CalendarClock },
