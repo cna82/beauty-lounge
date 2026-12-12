@@ -27,7 +27,7 @@ const navItems = [
   { href: "/admin/settings", label: "تنظیمات", icon: Settings },
 ];
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks() {
   const pathname = usePathname();
 
   return (
@@ -39,7 +39,6 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             key={item.href}
             href={item.href}
-            onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active
@@ -62,7 +61,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh bg-background">
-      {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col gap-6 border-e border-sidebar-border bg-sidebar p-4 text-sidebar-foreground md:flex">
         <div className="flex items-center gap-2 px-2 py-3">
           <span className="text-lg font-bold text-sidebar-primary">{siteConfig.name}</span>
@@ -93,7 +91,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Mobile nav */}
         <div className="border-b border-border/60 bg-sidebar p-2 md:hidden">
           <div className="flex gap-1 overflow-x-auto">
             {navItems.map((item) => {
