@@ -21,3 +21,5 @@ require __DIR__.'/../app/Modules/Identity/routes.php';
 require __DIR__.'/../app/Modules/Service/routes.php';
 require __DIR__.'/../app/Modules/Scheduling/routes.php';
 require __DIR__.'/../app/Modules/Customer/routes.php';
+require __DIR__.'/../app/Modules/Visit/routes.php';
+require __DIR__.'/../app/Modules/Report/routes.php';

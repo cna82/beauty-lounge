@@ -24,6 +24,7 @@ class HolidayResource extends JsonResource
                 'name' => $this->expert->name,
             ] : null),
             'date' => $this->date,
+            'kind' => $this->kind,
             'is_full_day' => $this->is_full_day,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,

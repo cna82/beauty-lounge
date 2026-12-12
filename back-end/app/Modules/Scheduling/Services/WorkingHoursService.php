@@ -37,6 +37,7 @@ class WorkingHoursService
                         'weekday' => $day['weekday'],
                         'start_time' => $start,
                         'end_time' => $end,
+                        'shift_type' => $shift['shift_type'] ?? 'full_time',
                         'is_active' => true,
                     ]);
 

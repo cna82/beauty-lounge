@@ -19,6 +19,7 @@ class WorkingHourResource extends JsonResource
         return [
             'id' => $this->id,
             'weekday' => $this->weekday,
+            'shift_type' => $this->shift_type,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
             'is_active' => $this->is_active,

@@ -23,6 +23,7 @@ class UpdateWorkingHoursRequest extends FormRequest
             'days.*.shifts' => ['array'],
             'days.*.shifts.*.start_time' => ['required', 'date_format:H:i'],
             'days.*.shifts.*.end_time' => ['required', 'date_format:H:i'],
+            'days.*.shifts.*.shift_type' => ['nullable', 'in:full_time,part_time'],
             'days.*.shifts.*.breaks' => ['array'],
             'days.*.shifts.*.breaks.*.start_time' => ['required', 'date_format:H:i'],
             'days.*.shifts.*.breaks.*.end_time' => ['required', 'date_format:H:i'],

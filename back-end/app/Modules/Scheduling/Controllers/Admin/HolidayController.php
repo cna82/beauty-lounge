@@ -14,6 +14,11 @@ class HolidayController
     {
         $query = Holiday::query()->with('expert');
 
+        $kind = $request->query('kind');
+        if (is_string($kind) && $kind !== '') {
+            $query->where('kind', $kind);
+        }
+
         $expertId = $request->integer('expert_id');
         if ($expertId > 0) {
             $query->where(function ($q) use ($expertId): void {

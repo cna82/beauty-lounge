@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['expert_id', 'weekday', 'start_time', 'end_time', 'is_active'])]
+#[Fillable(['expert_id', 'weekday', 'shift_type', 'start_time', 'end_time', 'is_active'])]
 class WorkingHour extends Model
 {
     /**

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['expert_id', 'date', 'is_full_day', 'start_time', 'end_time', 'title'])]
+#[Fillable(['expert_id', 'date', 'kind', 'is_full_day', 'start_time', 'end_time', 'title'])]
 class Holiday extends Model
 {
     /**
