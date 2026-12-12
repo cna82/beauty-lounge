@@ -26,6 +26,12 @@ export async function createCustomer(payload: CustomerPayload): Promise<Customer
   return data;
 }
 
+export async function getCustomer(id: number): Promise<Customer> {
+  const { data } = await apiClient.get<Customer>(`/admin/customers/${id}`);
+
+  return data;
+}
+
 export async function updateCustomer(id: number, payload: CustomerPayload): Promise<Customer> {
   const { data } = await apiClient.patch<Customer>(`/admin/customers/${id}`, payload);
 

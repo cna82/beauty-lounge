@@ -6,6 +6,7 @@ import { getApiErrorMessage } from "@/lib/api-client";
 import {
   createCustomer,
   deleteCustomer,
+  getCustomer,
   listCustomers,
   updateCustomer,
   type CustomerListParams,
@@ -14,12 +15,21 @@ import type { CustomerPayload } from "./types";
 
 export const customerKeys = {
   list: (params: CustomerListParams) => ["customers", params] as const,
+  detail: (id: number) => ["customers", "detail", id] as const,
 };
 
 export function useCustomers(params: CustomerListParams) {
   return useQuery({
     queryKey: customerKeys.list(params),
     queryFn: () => listCustomers(params),
+  });
+}
+
+export function useCustomer(id: number) {
+  return useQuery({
+    queryKey: customerKeys.detail(id),
+    queryFn: () => getCustomer(id),
+    enabled: id > 0,
   });
 }
 

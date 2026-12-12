@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Filter, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
@@ -16,7 +17,6 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useServiceLines } from "@/features/services/hooks";
 import { useCustomers, useDeleteCustomer } from "../hooks";
 import type { Customer } from "../types";
-import { CustomerFormDialog } from "./customer-form-dialog";
 
 export function CustomersPanel() {
   const [page, setPage] = useState(1);
@@ -47,8 +47,6 @@ export function CustomersPanel() {
   });
   const remove = useDeleteCustomer();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Customer | null>(null);
   const [deleting, setDeleting] = useState<Customer | null>(null);
 
   function resetToFirstPage() {
@@ -92,17 +90,13 @@ export function CustomersPanel() {
       className: "w-24",
       render: (row) => (
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <Link
+            href={`/admin/customers/${row.id}/edit`}
             aria-label="ویرایش"
-            onClick={() => {
-              setEditing(row);
-              setDialogOpen(true);
-            }}
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
             <Pencil className="size-4" />
-          </Button>
+          </Link>
           <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
             <Trash2 className="size-4 text-destructive" />
           </Button>
@@ -133,15 +127,10 @@ export function CustomersPanel() {
             <Filter className="size-4" />
             جستجوی پیشرفته
           </Button>
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setDialogOpen(true);
-            }}
-          >
+          <Link href="/admin/customers/new" className={buttonVariants()}>
             <Plus className="size-4" />
             افزودن مشتری
-          </Button>
+          </Link>
         </div>
 
         {showAdvanced ? (
@@ -247,13 +236,6 @@ export function CustomersPanel() {
           />
         ) : null}
       </div>
-
-      <CustomerFormDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        customer={editing}
-        lines={lines ?? []}
-      />
 
       <ConfirmDialog
         open={Boolean(deleting)}

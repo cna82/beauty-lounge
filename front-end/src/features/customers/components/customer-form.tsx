@@ -1,64 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
-import type { ServiceLine } from "@/features/services/types";
+import { useServiceLines } from "@/features/services/hooks";
 import { useCreateCustomer, useUpdateCustomer } from "../hooks";
 import { customerSchema, type CustomerFormValues } from "../schema";
 import type { Customer } from "../types";
 
-export function CustomerFormDialog({
-  open,
-  onOpenChange,
-  customer,
-  lines,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  customer: Customer | null;
-  lines: ServiceLine[];
-}) {
+export function CustomerForm({ customer }: { customer?: Customer | null }) {
+  const router = useRouter();
   const isEdit = Boolean(customer);
+  const { data: lines } = useServiceLines();
   const create = useCreateCustomer();
   const update = useUpdateCustomer();
 
   const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
     defaultValues: {
-      file_number: "",
-      first_name: "",
-      last_name: "",
-      national_id: "",
-      father_name: "",
-      address: "",
-      birth_date: "",
-      service_line_id: 0,
-      referrer: "",
-      notes: "",
-      phones: [],
-    },
-  });
-
-  const { fields, append, remove } = useFieldArray({ control: form.control, name: "phones" });
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset({
       file_number: customer ? String(customer.file_number) : "",
       first_name: customer?.first_name ?? "",
       last_name: customer?.last_name ?? "",
@@ -66,7 +33,7 @@ export function CustomerFormDialog({
       father_name: customer?.father_name ?? "",
       address: customer?.address ?? "",
       birth_date: customer?.birth_date ?? "",
-      service_line_id: customer?.service_line_id ?? lines[0]?.id ?? 0,
+      service_line_id: customer?.service_line_id ?? 0,
       referrer: customer?.referrer ?? "",
       notes: customer?.notes ?? "",
       phones:
@@ -75,9 +42,10 @@ export function CustomerFormDialog({
           label: phone.label ?? "",
           is_primary: phone.is_primary ?? false,
         })) ?? [],
-    });
-  }, [open, customer, lines, form]);
+    },
+  });
 
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: "phones" });
   const submitting = create.isPending || update.isPending;
 
   function onSubmit(values: CustomerFormValues) {
@@ -99,20 +67,18 @@ export function CustomerFormDialog({
       })),
     };
 
+    const goBack = () => router.push("/admin/customers");
     if (isEdit && customer) {
-      update.mutate({ id: customer.id, payload }, { onSuccess: () => onOpenChange(false) });
+      update.mutate({ id: customer.id, payload }, { onSuccess: goBack });
     } else {
-      create.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      create.mutate(payload, { onSuccess: goBack });
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "ویرایش مشتری" : "افزودن مشتری"}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <Card>
+      <CardContent className="pt-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="c-file">شمارهٔ پرونده</Label>
@@ -191,7 +157,7 @@ export function CustomerFormDialog({
                 id="c-line"
                 {...form.register("service_line_id", { valueAsNumber: true })}
               >
-                {lines.map((line) => (
+                {(lines ?? []).map((line) => (
                   <option key={line.id} value={line.id}>
                     {line.name}
                   </option>
@@ -265,21 +231,22 @@ export function CustomerFormDialog({
             </div>
           </div>
 
-          <DialogFooter>
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => router.push("/admin/customers")}
               disabled={submitting}
             >
               انصراف
             </Button>
             <Button type="submit" disabled={submitting}>
+              <Save className="size-4" />
               {submitting ? "در حال ذخیره…" : "ذخیره"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </CardContent>
+    </Card>
   );
 }
