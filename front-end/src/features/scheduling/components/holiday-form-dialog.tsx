@@ -11,40 +11,38 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/native-select";
-import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/time-field";
 import { useCreateHoliday } from "../hooks";
-import type { Expert } from "../types";
+import type { ScheduleKind } from "../types";
 
 export function HolidayFormDialog({
   open,
   onOpenChange,
-  experts,
+  kind,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  experts: Expert[];
+  kind: ScheduleKind;
 }) {
-  const create = useCreateHoliday();
+  const create = useCreateHoliday(kind);
 
-  const [expertId, setExpertId] = useState<string>("");
   const [date, setDate] = useState("");
-  const [isFullDay, setIsFullDay] = useState(true);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("13:00");
   const [title, setTitle] = useState("");
+
+  const isBlocked = kind === "blocked";
 
   function onSubmit() {
     if (!date) return;
 
     create.mutate(
       {
-        expert_id: expertId ? Number(expertId) : null,
         date,
-        is_full_day: isFullDay,
-        start_time: isFullDay ? null : startTime,
-        end_time: isFullDay ? null : endTime,
+        kind,
+        is_full_day: !isBlocked,
+        start_time: isBlocked ? startTime : null,
+        end_time: isBlocked ? endTime : null,
         title: title || null,
       },
       { onSuccess: () => onOpenChange(false) },
@@ -55,24 +53,9 @@ export function HolidayFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>افزودن تعطیلی</DialogTitle>
+          <DialogTitle>{isBlocked ? "افزودن زمان مسدود" : "افزودن تعطیلی"}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="holiday-expert">کارشناس (خالی = تعطیلی کل کلینیک)</Label>
-            <NativeSelect
-              id="holiday-expert"
-              value={expertId}
-              onChange={(event) => setExpertId(event.target.value)}
-            >
-              <option value="">تعطیلی کل کلینیک</option>
-              {experts.map((expert) => (
-                <option key={expert.id} value={expert.id}>
-                  {expert.name ?? expert.phone}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="holiday-date">تاریخ</Label>
@@ -92,15 +75,7 @@ export function HolidayFormDialog({
               />
             </div>
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-            <Label htmlFor="holiday-fullday">تعطیلی تمام‌روز</Label>
-            <Switch
-              id="holiday-fullday"
-              checked={isFullDay}
-              onCheckedChange={(checked: boolean) => setIsFullDay(checked)}
-            />
-          </div>
-          {!isFullDay ? (
+          {isBlocked ? (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>از ساعت</Label>
@@ -111,7 +86,11 @@ export function HolidayFormDialog({
                 <TimeField value={endTime} onChange={setEndTime} />
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              تعطیلی تمام‌روز است و کل نوبت‌دهی آن روز قفل می‌شود.
+            </p>
+          )}
           <DialogFooter>
             <Button
               type="button"

@@ -9,15 +9,22 @@ use Illuminate\Support\Facades\DB;
 class WorkingHoursService
 {
     /**
-     * Replace an expert's weekly working hours (and their breaks).
+     * Replace the working hours (and their breaks) for an expert, or the whole
+     * clinic when $expert is null.
      *
      * @param  array<int, array<string, mixed>>  $days
      */
-    public function sync(User $expert, array $days): void
+    public function sync(?User $expert, array $days): void
     {
         DB::transaction(function () use ($expert, $days): void {
             // Cascade removes the related breaks.
-            WorkingHour::query()->where('expert_id', $expert->id)->delete();
+            $query = WorkingHour::query();
+            if ($expert) {
+                $query->where('expert_id', $expert->id);
+            } else {
+                $query->whereNull('expert_id');
+            }
+            $query->delete();
 
             foreach ($days as $day) {
                 if (! ($day['is_active'] ?? false)) {
@@ -33,7 +40,7 @@ class WorkingHoursService
                     }
 
                     $workingHour = WorkingHour::query()->create([
-                        'expert_id' => $expert->id,
+                        'expert_id' => $expert?->id,
                         'weekday' => $day['weekday'],
                         'start_time' => $start,
                         'end_time' => $end,

@@ -25,7 +25,7 @@ const navItems = [
   { href: "/admin/customers", label: "مشتریان", icon: UserRound },
   { href: "/admin/experts", label: "کارشناسان", icon: Stethoscope },
   { href: "/admin/services", label: "سرویس‌ها", icon: Sparkles },
-  { href: "/admin/scheduling", label: "زمان‌بندی", icon: CalendarClock },
+  { href: "/admin/scheduling", label: "برنامه کاری", icon: CalendarClock },
   { href: "/admin/appointments", label: "نوبت‌ها", icon: CalendarDays },
   { href: "/admin/reports", label: "گزارش‌ها", icon: BarChart3 },
   { href: "/admin/settings", label: "تنظیمات", icon: Settings },

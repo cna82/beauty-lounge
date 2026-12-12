@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileSpreadsheet, FileText, TrendingUp } from "lucide-react";
+import { FileSpreadsheet, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/native-select";
@@ -20,12 +20,6 @@ import {
 } from "../hooks";
 import type { ExpertReport, Granularity, LineReport, ServiceReport } from "../types";
 import { TrendChart, TrendLegend } from "./trend-chart";
-
-function iso(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
-    date.getDate(),
-  ).padStart(2, "0")}`;
-}
 
 const GRANULARITIES: { value: Granularity; label: string }[] = [
   { value: "daily", label: "روزانه" },
@@ -64,12 +58,6 @@ export function ReportsPanel() {
   });
   const { data: experts } = useReportExperts(range);
   const { data: serviceLines } = useServiceLines();
-
-  function setLastWeeks(weeks: number) {
-    setTo(iso(new Date()));
-    setFrom(iso(new Date(Date.now() - weeks * 7 * 86_400_000)));
-    setGranularity("weekly");
-  }
 
   const kpis = [
     { label: "درآمد کل", value: summary ? formatToman(summary.revenue) : "—" },
@@ -147,9 +135,6 @@ export function ReportsPanel() {
               </Button>
             ))}
           </div>
-          <Button variant="outline" size="sm" onClick={() => setLastWeeks(8)}>
-            <TrendingUp className="size-4" />۸ هفتهٔ اخیر
-          </Button>
         </CardContent>
       </Card>
 

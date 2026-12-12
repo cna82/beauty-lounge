@@ -8,17 +8,18 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
 import { formatJalaliDate } from "@/lib/format";
 import { toHm } from "../weekdays";
-import { useDeleteHoliday, useExperts, useHolidays } from "../hooks";
-import type { Holiday } from "../types";
+import { useDeleteHoliday, useHolidays } from "../hooks";
+import type { Holiday, ScheduleKind } from "../types";
 import { HolidayFormDialog } from "./holiday-form-dialog";
 
-export function HolidaysSection() {
-  const { data: experts } = useExperts();
-  const { data, isLoading } = useHolidays();
-  const remove = useDeleteHoliday();
+export function HolidaysSection({ kind }: { kind: ScheduleKind }) {
+  const { data, isLoading } = useHolidays(kind);
+  const remove = useDeleteHoliday(kind);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState<Holiday | null>(null);
+
+  const isBlocked = kind === "blocked";
 
   const columns: Column<Holiday>[] = [
     {
@@ -27,19 +28,14 @@ export function HolidaysSection() {
       render: (row) => <span className="font-medium">{formatJalaliDate(row.date)}</span>,
     },
     {
-      key: "scope",
-      header: "دامنه",
-      render: (row) => (row.expert ? (row.expert.name ?? `#${row.expert.id}`) : "کل کلینیک"),
-    },
-    {
       key: "type",
-      header: "نوع",
+      header: "بازه",
       render: (row) =>
-        row.is_full_day ? (
+        row.is_full_day || !row.start_time ? (
           <Badge variant="secondary">تمام‌روز</Badge>
         ) : (
           <Badge variant="outline">
-            {toHm(row.start_time ?? "")} تا {toHm(row.end_time ?? "")}
+            {toHm(row.start_time)} تا {toHm(row.end_time ?? "")}
           </Badge>
         ),
     },
@@ -65,7 +61,7 @@ export function HolidaysSection() {
       <div className="flex justify-end">
         <Button onClick={() => setDialogOpen(true)}>
           <Plus className="size-4" />
-          افزودن تعطیلی
+          {isBlocked ? "افزودن زمان مسدود" : "افزودن تعطیلی"}
         </Button>
       </div>
 
@@ -74,16 +70,16 @@ export function HolidaysSection() {
         rows={data ?? []}
         loading={isLoading}
         rowKey={(row) => row.id}
-        emptyMessage="تعطیلی ثبت نشده است."
+        emptyMessage={isBlocked ? "زمان مسدودی ثبت نشده است." : "تعطیلی ثبت نشده است."}
       />
 
       {dialogOpen ? (
         <HolidayFormDialog
           open
+          kind={kind}
           onOpenChange={(open) => {
             if (!open) setDialogOpen(false);
           }}
-          experts={experts ?? []}
         />
       ) : null}
 
@@ -92,8 +88,8 @@ export function HolidaysSection() {
         onOpenChange={(open) => {
           if (!open) setDeleting(null);
         }}
-        title="حذف تعطیلی"
-        description="آیا از حذف این تعطیلی مطمئن هستید؟"
+        title={isBlocked ? "حذف زمان مسدود" : "حذف تعطیلی"}
+        description="آیا از حذف این مورد مطمئن هستید؟"
         confirmLabel="حذف"
         loading={remove.isPending}
         onConfirm={() => {

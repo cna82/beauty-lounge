@@ -3,12 +3,18 @@
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/native-select";
 import { Switch } from "@/components/ui/switch";
 import { TimeField } from "@/components/time-field";
-import type { DaySchedule, Shift } from "../types";
+import type { DaySchedule, Shift, ShiftType } from "../types";
 import { WEEKDAYS } from "../weekdays";
 
-const DEFAULT_SHIFT: Shift = { start_time: "09:00", end_time: "18:00", breaks: [] };
+const DEFAULT_SHIFT: Shift = {
+  start_time: "09:00",
+  end_time: "18:00",
+  shift_type: "full_time",
+  breaks: [],
+};
 const DEFAULT_BREAK = { start_time: "13:00", end_time: "13:30" };
 
 export function WeeklyEditor({
@@ -28,7 +34,7 @@ export function WeeklyEditor({
     updateDay(weekday, (day) => ({
       ...day,
       is_active: active,
-      shifts: active && day.shifts.length === 0 ? [DEFAULT_SHIFT] : day.shifts,
+      shifts: active && day.shifts.length === 0 ? [{ ...DEFAULT_SHIFT }] : day.shifts,
     }));
   }
 
@@ -44,10 +50,7 @@ export function WeeklyEditor({
   }
 
   function removeShift(weekday: number, index: number) {
-    updateDay(weekday, (day) => ({
-      ...day,
-      shifts: day.shifts.filter((_, i) => i !== index),
-    }));
+    updateDay(weekday, (day) => ({ ...day, shifts: day.shifts.filter((_, i) => i !== index) }));
   }
 
   function addBreak(weekday: number, index: number) {
@@ -116,6 +119,22 @@ export function WeeklyEditor({
                 {day.shifts.map((shift, index) => (
                   <div key={index} className="rounded-lg bg-muted/50 p-3">
                     <div className="flex flex-wrap items-end gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-xs">نوع شیفت</Label>
+                        <NativeSelect
+                          className="w-28"
+                          value={shift.shift_type}
+                          disabled={disabled}
+                          onChange={(event) =>
+                            updateShift(weekday.value, index, {
+                              shift_type: event.target.value as ShiftType,
+                            })
+                          }
+                        >
+                          <option value="full_time">تمام‌وقت</option>
+                          <option value="part_time">نیمه‌وقت</option>
+                        </NativeSelect>
+                      </div>
                       <div className="space-y-1">
                         <Label className="text-xs">شروع</Label>
                         <TimeField

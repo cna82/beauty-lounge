@@ -7,68 +7,61 @@ import {
   createHoliday,
   deleteHoliday,
   getWorkingHours,
-  listExperts,
   listHolidays,
   saveWorkingHours,
 } from "./api";
-import type { DaySchedule, HolidayPayload } from "./types";
+import type { DaySchedule, HolidayPayload, ScheduleKind } from "./types";
 
 export const schedulingKeys = {
-  experts: ["experts"] as const,
-  workingHours: (expertId: number) => ["working-hours", expertId] as const,
-  holidays: ["holidays"] as const,
+  workingHours: ["working-hours"] as const,
+  holidays: (kind: ScheduleKind) => ["holidays", kind] as const,
 };
 
-export function useExperts() {
-  return useQuery({ queryKey: schedulingKeys.experts, queryFn: listExperts });
+export function useWorkingHours() {
+  return useQuery({ queryKey: schedulingKeys.workingHours, queryFn: getWorkingHours });
 }
 
-export function useWorkingHours(expertId: number) {
-  return useQuery({
-    queryKey: schedulingKeys.workingHours(expertId),
-    queryFn: () => getWorkingHours(expertId),
-    enabled: expertId > 0,
-  });
-}
-
-export function useSaveWorkingHours(expertId: number) {
+export function useSaveWorkingHours() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (days: DaySchedule[]) => saveWorkingHours(expertId, days),
+    mutationFn: (days: DaySchedule[]) => saveWorkingHours(days),
     onSuccess: () => {
       toast.success("ساعات کاری ذخیره شد.");
-      queryClient.invalidateQueries({ queryKey: schedulingKeys.workingHours(expertId) });
+      queryClient.invalidateQueries({ queryKey: schedulingKeys.workingHours });
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   });
 }
 
-export function useHolidays() {
-  return useQuery({ queryKey: schedulingKeys.holidays, queryFn: listHolidays });
+export function useHolidays(kind: ScheduleKind) {
+  return useQuery({
+    queryKey: schedulingKeys.holidays(kind),
+    queryFn: () => listHolidays(kind),
+  });
 }
 
-export function useCreateHoliday() {
+export function useCreateHoliday(kind: ScheduleKind) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: HolidayPayload) => createHoliday(payload),
     onSuccess: () => {
-      toast.success("تعطیلی ثبت شد.");
-      queryClient.invalidateQueries({ queryKey: schedulingKeys.holidays });
+      toast.success("ثبت شد.");
+      queryClient.invalidateQueries({ queryKey: schedulingKeys.holidays(kind) });
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   });
 }
 
-export function useDeleteHoliday() {
+export function useDeleteHoliday(kind: ScheduleKind) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (id: number) => deleteHoliday(id),
     onSuccess: () => {
-      toast.success("تعطیلی حذف شد.");
-      queryClient.invalidateQueries({ queryKey: schedulingKeys.holidays });
+      toast.success("حذف شد.");
+      queryClient.invalidateQueries({ queryKey: schedulingKeys.holidays(kind) });
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   });

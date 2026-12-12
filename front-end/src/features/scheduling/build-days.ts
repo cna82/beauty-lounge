@@ -11,6 +11,7 @@ export function buildDays(hours: WorkingHour[]): DaySchedule[] {
       shifts: dayHours.map((h) => ({
         start_time: toHm(h.start_time),
         end_time: toHm(h.end_time),
+        shift_type: h.shift_type ?? "full_time",
         breaks: (h.breaks ?? []).map((b) => ({
           start_time: toHm(b.start_time),
           end_time: toHm(b.end_time),
