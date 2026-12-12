@@ -1,0 +1,41 @@
+import axios, { AxiosError } from "axios";
+
+/**
+ * Central HTTP client for talking to the Laravel API.
+ * In production the API lives on the same origin under /api.
+ * In development Next.js proxies /api/* to the local Laravel server (see next.config.ts).
+ */
+export const apiClient = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL ?? "/api/v1",
+  withCredentials: true,
+  timeout: 15_000,
+  headers: {
+    Accept: "application/json",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+});
+
+export type ApiErrorBody = {
+  message?: string;
+  errors?: Record<string, string[]>;
+};
+
+/** Normalize any thrown error into a user-facing Persian message. */
+export function getApiErrorMessage(
+  error: unknown,
+  fallback = "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
+): string {
+  if (error instanceof AxiosError) {
+    const data = error.response?.data as ApiErrorBody | undefined;
+
+    if (data?.errors) {
+      const first = Object.values(data.errors)[0]?.[0];
+      if (first) return first;
+    }
+    if (data?.message) return data.message;
+    if (error.code === "ECONNABORTED") return "زمان درخواست به پایان رسید.";
+    if (!error.response) return "ارتباط با سرور برقرار نشد.";
+  }
+
+  return fallback;
+}

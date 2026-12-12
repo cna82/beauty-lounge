@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Run frontend lint/format checks only on staged files.
+# Call the local binary directly because `npx` is unreliable on this drive.
+cd front-end || exit 1
+node node_modules/lint-staged/bin/lint-staged --relative
