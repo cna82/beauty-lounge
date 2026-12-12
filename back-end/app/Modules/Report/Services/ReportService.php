@@ -157,6 +157,45 @@ class ReportService
         })->sortByDesc('revenue')->values()->all();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    public function dashboard(): array
+    {
+        $now = CarbonImmutable::now();
+        $todayStart = $now->startOfDay();
+        $todayEnd = $now->endOfDay();
+        $monthStart = $now->startOfMonth();
+        // Start of the week (Saturday) 7 weeks ago → 8 weekly buckets.
+        $weeksStart = $now->subWeeks(7)->startOfDay();
+        $weeksStart = $weeksStart->subDays(($weeksStart->dayOfWeek + 1) % 7);
+
+        $recent = DB::table('visits')
+            ->leftJoin('customers', 'customers.id', '=', 'visits.customer_id')
+            ->leftJoin('services', 'services.id', '=', 'visits.service_id')
+            ->orderByDesc('visits.performed_at')
+            ->limit(6)
+            ->get([
+                'visits.id',
+                'visits.price',
+                'visits.performed_at',
+                'customers.first_name',
+                'customers.last_name',
+                'customers.file_number',
+                'services.name as service_name',
+            ])
+            ->map(fn ($row) => (array) $row)
+            ->all();
+
+        return [
+            'today' => $this->summary($todayStart, $todayEnd),
+            'month' => $this->summary($monthStart, $now),
+            'customers_total' => DB::table('customers')->count(),
+            'trend_weeks' => $this->trend($weeksStart, $now, 'weekly'),
+            'recent_visits' => $recent,
+        ];
+    }
+
     private function bucketKey(CarbonImmutable $date, string $granularity): string
     {
         return $this->bucketStart($date, $granularity)->toDateString();

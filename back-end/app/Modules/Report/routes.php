@@ -9,5 +9,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/reports')->grou
     Route::get('lines', [ReportController::class, 'lines']);
     Route::get('services', [ReportController::class, 'services']);
     Route::get('experts', [ReportController::class, 'experts']);
+    Route::get('dashboard', [ReportController::class, 'dashboard']);
     Route::get('export', [ReportController::class, 'export']);
 });

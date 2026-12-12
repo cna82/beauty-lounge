@@ -59,6 +59,11 @@ class ReportController
         return response()->json(['experts' => $this->service->experts($from, $to)]);
     }
 
+    public function dashboard(): JsonResponse
+    {
+        return response()->json($this->service->dashboard());
+    }
+
     public function export(Request $request): StreamedResponse|BinaryFileResponse
     {
         [$from, $to] = $this->service->range($request->query('from'), $request->query('to'));
