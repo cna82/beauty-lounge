@@ -1,52 +1,34 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
-import { useCreateUser, useUpdateUser } from "../hooks";
+import { useCreateUser, useRoles, useUpdateUser } from "../hooks";
 import { userSchema, type UserFormValues } from "../schema";
 import { roleLabel, type User } from "../types";
 
-export function UserFormDialog({
-  open,
-  onOpenChange,
-  user,
-  roles,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  user: User | null;
-  roles: string[];
-}) {
+export function UserForm({ user }: { user?: User | null }) {
+  const router = useRouter();
   const isEdit = Boolean(user);
+  const { data: roles } = useRoles();
   const create = useCreateUser();
   const update = useUpdateUser();
 
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
-    defaultValues: { name: "", phone: "", email: "", role: "customer" },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset({
+    defaultValues: {
       name: user?.name ?? "",
       phone: user?.phone ?? "",
       email: user?.email ?? "",
       role: (user?.roles[0] as UserFormValues["role"]) ?? "customer",
-    });
-  }, [open, user, form]);
+    },
+  });
 
   const submitting = create.isPending || update.isPending;
 
@@ -58,39 +40,37 @@ export function UserFormDialog({
       role: values.role,
     };
 
+    const goBack = () => router.push("/admin/users");
     if (isEdit && user) {
-      update.mutate({ id: user.id, payload }, { onSuccess: () => onOpenChange(false) });
+      update.mutate({ id: user.id, payload }, { onSuccess: goBack });
     } else {
-      create.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      create.mutate(payload, { onSuccess: goBack });
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "ویرایش کاربر" : "افزودن کاربر"}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <Card>
+      <CardContent className="pt-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="user-name">نام</Label>
-            <Input id="user-name" {...form.register("name")} />
+            <Label htmlFor="u-name">نام</Label>
+            <Input id="u-name" {...form.register("name")} />
             {form.formState.errors.name ? (
               <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
             ) : null}
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="user-phone">شماره موبایل</Label>
-              <Input id="user-phone" inputMode="numeric" {...form.register("phone")} />
+              <Label htmlFor="u-phone">شماره موبایل</Label>
+              <Input id="u-phone" inputMode="numeric" {...form.register("phone")} />
               {form.formState.errors.phone ? (
                 <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="user-role">نقش</Label>
-              <NativeSelect id="user-role" {...form.register("role")}>
-                {roles.map((role) => (
+              <Label htmlFor="u-role">نقش</Label>
+              <NativeSelect id="u-role" {...form.register("role")}>
+                {(roles ?? ["customer"]).map((role) => (
                   <option key={role} value={role}>
                     {roleLabel(role)}
                   </option>
@@ -99,27 +79,28 @@ export function UserFormDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="user-email">ایمیل (اختیاری)</Label>
-            <Input id="user-email" type="email" dir="ltr" {...form.register("email")} />
+            <Label htmlFor="u-email">ایمیل (اختیاری)</Label>
+            <Input id="u-email" type="email" dir="ltr" {...form.register("email")} />
             {form.formState.errors.email ? (
               <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
             ) : null}
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => router.push("/admin/users")}
               disabled={submitting}
             >
               انصراف
             </Button>
             <Button type="submit" disabled={submitting}>
+              <Save className="size-4" />
               {submitting ? "در حال ذخیره…" : "ذخیره"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </CardContent>
+    </Card>
   );
 }

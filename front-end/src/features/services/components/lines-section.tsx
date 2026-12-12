@@ -1,22 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
+import { ListToolbar } from "@/components/list/list-toolbar";
 import { formatNumber } from "@/lib/format";
 import { useDeleteServiceLine, useServiceLines } from "../hooks";
 import type { ServiceLine } from "../types";
-import { LineFormDialog } from "./line-form-dialog";
 
 export function LinesSection() {
-  const { data, isLoading } = useServiceLines();
+  const { data, isLoading, isError, refetch } = useServiceLines();
   const remove = useDeleteServiceLine();
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<ServiceLine | null>(null);
   const [deleting, setDeleting] = useState<ServiceLine | null>(null);
 
   const columns: Column<ServiceLine>[] = [
@@ -50,17 +48,13 @@ export function LinesSection() {
       className: "w-24",
       render: (row) => (
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <Link
+            href={`/admin/service-lines/${row.id}/edit`}
             aria-label="ویرایش"
-            onClick={() => {
-              setEditing(row);
-              setDialogOpen(true);
-            }}
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
             <Pencil className="size-4" />
-          </Button>
+          </Link>
           <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
             <Trash2 className="size-4 text-destructive" />
           </Button>
@@ -71,27 +65,22 @@ export function LinesSection() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button
-          onClick={() => {
-            setEditing(null);
-            setDialogOpen(true);
-          }}
-        >
+      <ListToolbar className="justify-end">
+        <Link href="/admin/service-lines/new" className={buttonVariants()}>
           <Plus className="size-4" />
           افزودن لاین
-        </Button>
-      </div>
+        </Link>
+      </ListToolbar>
 
       <DataTable
         columns={columns}
         rows={data ?? []}
         loading={isLoading}
+        error={isError}
+        onRetry={() => refetch()}
         rowKey={(row) => row.id}
         emptyMessage="لاینی ثبت نشده است."
       />
-
-      <LineFormDialog open={dialogOpen} onOpenChange={setDialogOpen} line={editing} />
 
       <ConfirmDialog
         open={Boolean(deleting)}

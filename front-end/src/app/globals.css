@@ -173,6 +173,11 @@
   --sidebar-accent-foreground: #e9efed;
   --sidebar-border: #3a4644;
   --sidebar-ring: #c2a878;
+
+  /* Elevation shadows (dark) */
+  --elevation-soft: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --elevation-elevated: 0 6px 20px -6px rgb(0 0 0 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
+  --elevation-floating: 0 18px 44px -12px rgb(0 0 0 / 0.6), 0 6px 16px -8px rgb(0 0 0 / 0.5);
 }
 
 @layer base {
@@ -184,5 +189,20 @@
   }
   html {
     @apply font-sans;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+/* Accessibility: honor the user's reduced-motion preference (WCAG 2.2). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

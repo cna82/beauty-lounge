@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect } from "@/components/native-select";
+import { ListToolbar } from "@/components/list/list-toolbar";
+import { SearchInput } from "@/components/list/search-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
 import { Pagination } from "@/components/pagination";
@@ -14,7 +16,6 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatJalaliDate } from "@/lib/format";
 import { useDeleteUser, useRoles, useUsers } from "../hooks";
 import { roleLabel, type User } from "../types";
-import { UserFormDialog } from "./user-form-dialog";
 
 export function UsersPanel() {
   const [page, setPage] = useState(1);
@@ -23,7 +24,7 @@ export function UsersPanel() {
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: roles } = useRoles();
-  const { data, isLoading } = useUsers({
+  const { data, isLoading, isError, refetch } = useUsers({
     page,
     per_page: 10,
     search: debouncedSearch || undefined,
@@ -31,8 +32,6 @@ export function UsersPanel() {
   });
   const remove = useDeleteUser();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<User | null>(null);
   const [deleting, setDeleting] = useState<User | null>(null);
 
   const columns: Column<User>[] = [
@@ -75,17 +74,13 @@ export function UsersPanel() {
       className: "w-24",
       render: (row) => (
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <Link
+            href={`/admin/users/${row.id}/edit`}
             aria-label="ویرایش"
-            onClick={() => {
-              setEditing(row);
-              setDialogOpen(true);
-            }}
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
             <Pencil className="size-4" />
-          </Button>
+          </Link>
           <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
             <Trash2 className="size-4 text-destructive" />
           </Button>
@@ -99,19 +94,15 @@ export function UsersPanel() {
       <PageHeader title="کاربران" description="مدیریت مدیران، کارشناسان و مشتریان" />
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-56 flex-1">
-            <Search className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="جستجوی نام یا شماره موبایل…"
-              className="pe-9"
-            />
-          </div>
+        <ListToolbar>
+          <SearchInput
+            value={search}
+            onValueChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            placeholder="جستجوی نام یا شماره موبایل…"
+          />
           <NativeSelect
             value={role}
             onChange={(event) => {
@@ -127,21 +118,18 @@ export function UsersPanel() {
               </option>
             ))}
           </NativeSelect>
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setDialogOpen(true);
-            }}
-          >
+          <Link href="/admin/users/new" className={buttonVariants()}>
             <Plus className="size-4" />
             افزودن کاربر
-          </Button>
-        </div>
+          </Link>
+        </ListToolbar>
 
         <DataTable
           columns={columns}
           rows={data?.data ?? []}
           loading={isLoading}
+          error={isError}
+          onRetry={() => refetch()}
           rowKey={(row) => row.id}
           emptyMessage="کاربری یافت نشد."
         />
@@ -155,13 +143,6 @@ export function UsersPanel() {
           />
         ) : null}
       </div>
-
-      <UserFormDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        user={editing}
-        roles={roles ?? ["customer"]}
-      />
 
       <ConfirmDialog
         open={Boolean(deleting)}

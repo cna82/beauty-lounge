@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/data-table";
 import { FullPageLoader } from "@/components/full-page-loader";
 import { useMe } from "@/features/auth/hooks";
-import { TrendChart, TrendLegend } from "@/features/reports/components/trend-chart";
+import { LazyTrendChart } from "@/features/reports/components/trend-chart-lazy";
+import { TrendLegend } from "@/features/reports/components/trend-legend";
 import { formatJalaliDateTime, formatNumber, formatToman } from "@/lib/format";
 import { useDashboard } from "../hooks";
 import type { DashboardRecentVisit } from "../types";
@@ -95,7 +96,7 @@ export function DashboardView() {
           <CardTitle className="text-base">روند ۸ هفتهٔ اخیر</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <TrendChart points={data.trend_weeks} granularity="weekly" />
+          <LazyTrendChart points={data.trend_weeks} granularity="weekly" />
           <TrendLegend />
         </CardContent>
       </Card>

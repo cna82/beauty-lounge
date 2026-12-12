@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
+import { ListToolbar } from "@/components/list/list-toolbar";
+import { SearchInput } from "@/components/list/search-input";
 import { Pagination } from "@/components/pagination";
 import { PageHeader } from "@/components/page-header";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -23,7 +24,7 @@ export function VisitsPanel() {
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: lines } = useServiceLines();
-  const { data, isLoading } = useVisits({
+  const { data, isLoading, isError, refetch } = useVisits({
     page,
     per_page: 10,
     search: debouncedSearch || undefined,
@@ -36,11 +37,8 @@ export function VisitsPanel() {
     {
       key: "customer",
       header: "مشتری",
-      render: (row) => (
-        <span>
-          {row.customer ? `${row.customer.file_number} — ${row.customer.full_name}` : "-"}
-        </span>
-      ),
+      render: (row) =>
+        row.customer ? `${row.customer.file_number} — ${row.customer.full_name}` : "-",
     },
     {
       key: "service",
@@ -94,19 +92,15 @@ export function VisitsPanel() {
       />
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-56 flex-1">
-            <Search className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="جستجوی نام مشتری یا شمارهٔ پرونده…"
-              className="pe-9"
-            />
-          </div>
+        <ListToolbar>
+          <SearchInput
+            value={search}
+            onValueChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            placeholder="جستجوی نام مشتری یا شمارهٔ پرونده…"
+          />
           <NativeSelect
             value={lineId}
             onChange={(event) => {
@@ -126,12 +120,14 @@ export function VisitsPanel() {
             <Plus className="size-4" />
             ثبت خدمت
           </Link>
-        </div>
+        </ListToolbar>
 
         <DataTable
           columns={columns}
           rows={data?.data ?? []}
           loading={isLoading}
+          error={isError}
+          onRetry={() => refetch()}
           rowKey={(row) => row.id}
           emptyMessage="خدمتی ثبت نشده است."
         />

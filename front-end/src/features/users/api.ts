@@ -26,6 +26,12 @@ export async function createUser(payload: UserPayload): Promise<User> {
   return data;
 }
 
+export async function getUser(id: number): Promise<User> {
+  const { data } = await apiClient.get<User>(`/admin/users/${id}`);
+
+  return data;
+}
+
 export async function updateUser(id: number, payload: UserPayload): Promise<User> {
   const { data } = await apiClient.patch<User>(`/admin/users/${id}`, payload);
 

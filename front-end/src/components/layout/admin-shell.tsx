@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,6 +10,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings,
   Sparkles,
   Stethoscope,
@@ -17,6 +19,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useLogout, useMe } from "@/features/auth/hooks";
 import { siteConfig } from "@/config/site";
 
@@ -33,20 +37,26 @@ const navItems = [
   { href: "/admin/settings", label: "تنظیمات", icon: Settings },
 ];
 
-function NavLinks() {
+function isActive(pathname: string, href: string): boolean {
+  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+}
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav className="flex flex-col gap-1" aria-label="ناوبری پنل مدیریت">
       {navItems.map((item) => {
-        const active = pathname === item.href;
+        const active = isActive(pathname, item.href);
         const Icon = item.icon;
         return (
           <Link
             key={item.href}
             href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/60",
               active
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
@@ -64,6 +74,7 @@ function NavLinks() {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { data: user } = useMe();
   const logout = useLogout();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -77,14 +88,43 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-border/60 bg-card px-4 py-3">
-          <div className="flex items-center gap-2 md:hidden">
-            <span className="font-bold text-primary">{siteConfig.name}</span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-[var(--z-sticky)] flex items-center justify-between gap-3 border-b border-border/60 bg-card/95 px-3 py-3 backdrop-blur md:px-4">
+          <div className="flex items-center gap-2">
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="md:hidden"
+                    aria-label="باز کردن منو"
+                  />
+                }
+              >
+                <Menu className="size-5" />
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-72 gap-0 bg-sidebar p-0 text-sidebar-foreground"
+              >
+                <SheetTitle className="flex items-center gap-2 px-4 py-4 text-lg font-bold text-sidebar-primary">
+                  {siteConfig.name}
+                </SheetTitle>
+                <div className="px-3">
+                  <NavLinks onNavigate={() => setMobileOpen(false)} />
+                </div>
+              </SheetContent>
+            </Sheet>
+            <span className="font-bold text-primary md:hidden">{siteConfig.name}</span>
+            <span className="hidden text-sm text-muted-foreground md:block">پنل مدیریت</span>
           </div>
-          <div className="hidden text-sm text-muted-foreground md:block">پنل مدیریت</div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground">{user?.name ?? user?.phone ?? ""}</span>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm text-muted-foreground sm:block">
+              {user?.name ?? user?.phone ?? ""}
+            </span>
+            <ThemeToggle />
             <Button
               variant="ghost"
               size="sm"
@@ -92,28 +132,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               disabled={logout.isPending}
             >
               <LogOut className="size-4" aria-hidden="true" />
-              خروج
+              <span className="hidden sm:inline">خروج</span>
             </Button>
           </div>
         </header>
-
-        <div className="border-b border-border/60 bg-sidebar p-2 md:hidden">
-          <div className="flex gap-1 overflow-x-auto">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
 
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>

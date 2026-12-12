@@ -1,4 +1,6 @@
 import { Sparkles, Stethoscope, Activity } from "lucide-react";
+import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { siteConfig } from "@/config/site";
 
 const lineIcons = {
@@ -13,7 +15,13 @@ export default function HomePage() {
       <header className="border-b border-border/60">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
           <span className="text-lg font-bold text-primary">{siteConfig.name}</span>
-          <span className="text-sm text-muted-foreground">کلینیک زیبایی</span>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm text-muted-foreground sm:inline">کلینیک زیبایی</span>
+            <ThemeToggle />
+            <Link href="/login" className="text-sm font-medium text-primary hover:underline">
+              ورود / ثبت‌نام
+            </Link>
+          </div>
         </div>
       </header>
 

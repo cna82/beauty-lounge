@@ -6,6 +6,7 @@ import { getApiErrorMessage } from "@/lib/api-client";
 import {
   createUser,
   deleteUser,
+  getUser,
   listRoles,
   listUsers,
   updateUser,
@@ -16,6 +17,7 @@ import type { UserPayload } from "./types";
 export const userKeys = {
   roles: ["roles"] as const,
   users: (params: UserListParams) => ["users", params] as const,
+  detail: (id: number) => ["users", "detail", id] as const,
 };
 
 export function useRoles() {
@@ -26,6 +28,14 @@ export function useUsers(params: UserListParams) {
   return useQuery({
     queryKey: userKeys.users(params),
     queryFn: () => listUsers(params),
+  });
+}
+
+export function useUser(id: number) {
+  return useQuery({
+    queryKey: userKeys.detail(id),
+    queryFn: () => getUser(id),
+    enabled: id > 0,
   });
 }
 

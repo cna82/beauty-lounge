@@ -19,7 +19,8 @@ import {
   useReportTrend,
 } from "../hooks";
 import type { ExpertReport, Granularity, LineReport, ServiceReport } from "../types";
-import { TrendChart, TrendLegend } from "./trend-chart";
+import { LazyTrendChart } from "./trend-chart-lazy";
+import { TrendLegend } from "./trend-legend";
 
 const GRANULARITIES: { value: Granularity; label: string }[] = [
   { value: "daily", label: "روزانه" },
@@ -165,7 +166,7 @@ export function ReportsPanel() {
             <p className="py-16 text-center text-sm text-muted-foreground">در حال بارگذاری…</p>
           ) : (
             <>
-              <TrendChart points={trend ?? []} granularity={granularity} />
+              <LazyTrendChart points={trend ?? []} granularity={granularity} />
               <TrendLegend />
             </>
           )}

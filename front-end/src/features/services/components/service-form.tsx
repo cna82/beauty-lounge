@@ -1,65 +1,39 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateService, useUpdateService } from "../hooks";
+import { useCreateService, useServiceLines, useUpdateService } from "../hooks";
 import { serviceSchema, type ServiceFormValues } from "../schema";
-import type { Service, ServiceLine } from "../types";
+import type { Service } from "../types";
 
-export function ServiceFormDialog({
-  open,
-  onOpenChange,
-  service,
-  lines,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  service: Service | null;
-  lines: ServiceLine[];
-}) {
+export function ServiceForm({ service }: { service?: Service | null }) {
+  const router = useRouter();
   const isEdit = Boolean(service);
+  const { data: lines } = useServiceLines();
   const create = useCreateService();
   const update = useUpdateService();
 
   const form = useForm<ServiceFormValues>({
     resolver: zodResolver(serviceSchema),
     defaultValues: {
-      service_line_id: 0,
-      name: "",
-      description: "",
-      duration_minutes: 30,
-      price: 0,
-      sort_order: 0,
-      is_active: true,
-    },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset({
-      service_line_id: service?.service_line_id ?? lines[0]?.id ?? 0,
+      service_line_id: service?.service_line_id ?? 0,
       name: service?.name ?? "",
       description: service?.description ?? "",
       duration_minutes: service?.duration_minutes ?? 30,
       price: service?.price ?? 0,
       sort_order: service?.sort_order ?? 0,
       is_active: service?.is_active ?? true,
-    });
-  }, [open, service, lines, form]);
+    },
+  });
 
   const isActive = useWatch({ control: form.control, name: "is_active" });
   const submitting = create.isPending || update.isPending;
@@ -75,50 +49,48 @@ export function ServiceFormDialog({
       is_active: values.is_active,
     };
 
+    const goBack = () => router.push("/admin/services");
     if (isEdit && service) {
-      update.mutate({ id: service.id, payload }, { onSuccess: () => onOpenChange(false) });
+      update.mutate({ id: service.id, payload }, { onSuccess: goBack });
     } else {
-      create.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      create.mutate(payload, { onSuccess: goBack });
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "ویرایش سرویس" : "افزودن سرویس"}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="service-line">لاین</Label>
-            <NativeSelect
-              id="service-line"
-              {...form.register("service_line_id", { valueAsNumber: true })}
-            >
-              {lines.map((line) => (
-                <option key={line.id} value={line.id}>
-                  {line.name}
-                </option>
-              ))}
-            </NativeSelect>
-            {form.formState.errors.service_line_id ? (
-              <p className="text-xs text-destructive">
-                {form.formState.errors.service_line_id.message}
-              </p>
-            ) : null}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="service-name">نام سرویس</Label>
-            <Input id="service-name" {...form.register("name")} />
-            {form.formState.errors.name ? (
-              <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
-            ) : null}
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+    <Card>
+      <CardContent className="pt-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="service-duration">مدت (دقیقه)</Label>
+              <Label htmlFor="s-line">لاین</Label>
+              <NativeSelect
+                id="s-line"
+                {...form.register("service_line_id", { valueAsNumber: true })}
+              >
+                {(lines ?? []).map((line) => (
+                  <option key={line.id} value={line.id}>
+                    {line.name}
+                  </option>
+                ))}
+              </NativeSelect>
+              {form.formState.errors.service_line_id ? (
+                <p className="text-xs text-destructive">
+                  {form.formState.errors.service_line_id.message}
+                </p>
+              ) : null}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="s-name">نام سرویس</Label>
+              <Input id="s-name" {...form.register("name")} />
+              {form.formState.errors.name ? (
+                <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
+              ) : null}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="s-duration">مدت (دقیقه)</Label>
               <Input
-                id="service-duration"
+                id="s-duration"
                 type="number"
                 {...form.register("duration_minutes", { valueAsNumber: true })}
               />
@@ -129,9 +101,9 @@ export function ServiceFormDialog({
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="service-price">قیمت (تومان)</Label>
+              <Label htmlFor="s-price">قیمت (تومان)</Label>
               <Input
-                id="service-price"
+                id="s-price"
                 type="number"
                 {...form.register("price", { valueAsNumber: true })}
               />
@@ -140,43 +112,47 @@ export function ServiceFormDialog({
               ) : null}
             </div>
           </div>
+
           <div className="space-y-2">
-            <Label htmlFor="service-description">توضیحات</Label>
-            <Textarea id="service-description" rows={3} {...form.register("description")} />
+            <Label htmlFor="s-description">توضیحات</Label>
+            <Textarea id="s-description" rows={3} {...form.register("description")} />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="service-sort">ترتیب نمایش</Label>
+              <Label htmlFor="s-sort">ترتیب نمایش</Label>
               <Input
-                id="service-sort"
+                id="s-sort"
                 type="number"
                 {...form.register("sort_order", { valueAsNumber: true })}
               />
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <Label htmlFor="service-active">فعال</Label>
+              <Label htmlFor="s-active">فعال</Label>
               <Switch
-                id="service-active"
+                id="s-active"
                 checked={isActive}
                 onCheckedChange={(checked: boolean) => form.setValue("is_active", checked)}
               />
             </div>
           </div>
-          <DialogFooter>
+
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => router.push("/admin/services")}
               disabled={submitting}
             >
               انصراف
             </Button>
             <Button type="submit" disabled={submitting}>
+              <Save className="size-4" />
               {submitting ? "در حال ذخیره…" : "ذخیره"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </CardContent>
+    </Card>
   );
 }

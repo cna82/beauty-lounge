@@ -8,6 +8,7 @@ import {
   createServiceLine,
   deleteService,
   deleteServiceLine,
+  getService,
   listServiceLines,
   listServices,
   updateService,
@@ -19,12 +20,21 @@ import type { ServiceLinePayload, ServicePayload } from "./types";
 export const serviceKeys = {
   lines: ["service-lines"] as const,
   services: (params: ServiceListParams) => ["services", params] as const,
+  detail: (id: number) => ["services", "detail", id] as const,
 };
 
 export function useServiceLines() {
   return useQuery({
     queryKey: serviceKeys.lines,
     queryFn: listServiceLines,
+  });
+}
+
+export function useService(id: number) {
+  return useQuery({
+    queryKey: serviceKeys.detail(id),
+    queryFn: () => getService(id),
+    enabled: id > 0,
   });
 }
 

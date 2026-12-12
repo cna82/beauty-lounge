@@ -45,6 +45,12 @@ export async function createService(payload: ServicePayload): Promise<Service> {
   return data;
 }
 
+export async function getService(id: number): Promise<Service> {
+  const { data } = await apiClient.get<Service>(`/admin/services/${id}`);
+
+  return data;
+}
+
 export async function updateService(id: number, payload: ServicePayload): Promise<Service> {
   const { data } = await apiClient.put<Service>(`/admin/services/${id}`, payload);
 

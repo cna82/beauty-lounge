@@ -1,16 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -19,33 +14,21 @@ import { useCreateServiceLine, useUpdateServiceLine } from "../hooks";
 import { serviceLineSchema, type ServiceLineFormValues } from "../schema";
 import type { ServiceLine } from "../types";
 
-export function LineFormDialog({
-  open,
-  onOpenChange,
-  line,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  line: ServiceLine | null;
-}) {
+export function LineForm({ line }: { line?: ServiceLine | null }) {
+  const router = useRouter();
   const isEdit = Boolean(line);
   const create = useCreateServiceLine();
   const update = useUpdateServiceLine();
 
   const form = useForm<ServiceLineFormValues>({
     resolver: zodResolver(serviceLineSchema),
-    defaultValues: { name: "", description: "", sort_order: 0, is_active: true },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset({
+    defaultValues: {
       name: line?.name ?? "",
       description: line?.description ?? "",
       sort_order: line?.sort_order ?? 0,
       is_active: line?.is_active ?? true,
-    });
-  }, [open, line, form]);
+    },
+  });
 
   const isActive = useWatch({ control: form.control, name: "is_active" });
   const submitting = create.isPending || update.isPending;
@@ -58,64 +41,63 @@ export function LineFormDialog({
       is_active: values.is_active,
     };
 
+    const goBack = () => router.push("/admin/services");
     if (isEdit && line) {
-      update.mutate({ id: line.id, payload }, { onSuccess: () => onOpenChange(false) });
+      update.mutate({ id: line.id, payload }, { onSuccess: goBack });
     } else {
-      create.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      create.mutate(payload, { onSuccess: goBack });
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "ویرایش لاین" : "افزودن لاین"}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <Card>
+      <CardContent className="pt-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="line-name">نام لاین</Label>
-            <Input id="line-name" {...form.register("name")} />
+            <Label htmlFor="l-name">نام لاین</Label>
+            <Input id="l-name" {...form.register("name")} />
             {form.formState.errors.name ? (
               <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
             ) : null}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="line-description">توضیحات</Label>
-            <Textarea id="line-description" rows={3} {...form.register("description")} />
+            <Label htmlFor="l-description">توضیحات</Label>
+            <Textarea id="l-description" rows={3} {...form.register("description")} />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="line-sort">ترتیب نمایش</Label>
+              <Label htmlFor="l-sort">ترتیب نمایش</Label>
               <Input
-                id="line-sort"
+                id="l-sort"
                 type="number"
                 {...form.register("sort_order", { valueAsNumber: true })}
               />
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <Label htmlFor="line-active">فعال</Label>
+              <Label htmlFor="l-active">فعال</Label>
               <Switch
-                id="line-active"
+                id="l-active"
                 checked={isActive}
                 onCheckedChange={(checked: boolean) => form.setValue("is_active", checked)}
               />
             </div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => router.push("/admin/services")}
               disabled={submitting}
             >
               انصراف
             </Button>
             <Button type="submit" disabled={submitting}>
+              <Save className="size-4" />
               {submitting ? "در حال ذخیره…" : "ذخیره"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </CardContent>
+    </Card>
   );
 }

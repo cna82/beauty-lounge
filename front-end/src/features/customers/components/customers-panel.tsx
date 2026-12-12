@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Filter, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Filter, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
+import { ListToolbar } from "@/components/list/list-toolbar";
+import { SearchInput } from "@/components/list/search-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
@@ -33,7 +35,7 @@ export function CustomersPanel() {
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: lines } = useServiceLines();
-  const { data, isLoading } = useCustomers({
+  const { data, isLoading, isError, refetch } = useCustomers({
     page,
     per_page: 10,
     search: debouncedSearch || undefined,
@@ -110,19 +112,15 @@ export function CustomersPanel() {
       <PageHeader title="مشتریان" description="مدیریت پروندهٔ مشتریان و اطلاعات تماس" />
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-56 flex-1">
-            <Search className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                resetToFirstPage();
-              }}
-              placeholder="جستجو در نام، کد ملی، پرونده، تلفن، معرف…"
-              className="pe-9"
-            />
-          </div>
+        <ListToolbar>
+          <SearchInput
+            value={search}
+            onValueChange={(value) => {
+              setSearch(value);
+              resetToFirstPage();
+            }}
+            placeholder="جستجو در نام، کد ملی، پرونده، تلفن، معرف…"
+          />
           <Button variant="outline" onClick={() => setShowAdvanced((value) => !value)}>
             <Filter className="size-4" />
             جستجوی پیشرفته
@@ -131,7 +129,7 @@ export function CustomersPanel() {
             <Plus className="size-4" />
             افزودن مشتری
           </Link>
-        </div>
+        </ListToolbar>
 
         {showAdvanced ? (
           <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3">
@@ -223,6 +221,8 @@ export function CustomersPanel() {
           columns={columns}
           rows={data?.data ?? []}
           loading={isLoading}
+          error={isError}
+          onRetry={() => refetch()}
           rowKey={(row) => row.id}
           emptyMessage="مشتری‌ای یافت نشد."
         />

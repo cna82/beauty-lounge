@@ -1,19 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect } from "@/components/native-select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
+import { ListToolbar } from "@/components/list/list-toolbar";
+import { SearchInput } from "@/components/list/search-input";
 import { Pagination } from "@/components/pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatNumber, formatToman } from "@/lib/format";
 import { useDeleteService, useServiceLines, useServices } from "../hooks";
 import type { Service } from "../types";
-import { ServiceFormDialog } from "./service-form-dialog";
 
 export function ServicesSection() {
   const [page, setPage] = useState(1);
@@ -22,16 +23,13 @@ export function ServicesSection() {
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: lines } = useServiceLines();
-  const { data, isLoading } = useServices({
+  const { data, isLoading, isError, refetch } = useServices({
     page,
     per_page: 10,
     search: debouncedSearch || undefined,
     service_line_id: lineId || undefined,
   });
   const remove = useDeleteService();
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Service | null>(null);
   const [deleting, setDeleting] = useState<Service | null>(null);
 
   const columns: Column<Service>[] = [
@@ -52,11 +50,7 @@ export function ServicesSection() {
       header: "مدت",
       render: (row) => `${formatNumber(row.duration_minutes)} دقیقه`,
     },
-    {
-      key: "price",
-      header: "قیمت",
-      render: (row) => formatToman(row.price),
-    },
+    { key: "price", header: "قیمت", render: (row) => formatToman(row.price) },
     {
       key: "is_active",
       header: "وضعیت",
@@ -72,17 +66,13 @@ export function ServicesSection() {
       className: "w-24",
       render: (row) => (
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <Link
+            href={`/admin/services/${row.id}/edit`}
             aria-label="ویرایش"
-            onClick={() => {
-              setEditing(row);
-              setDialogOpen(true);
-            }}
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
             <Pencil className="size-4" />
-          </Button>
+          </Link>
           <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
             <Trash2 className="size-4 text-destructive" />
           </Button>
@@ -93,19 +83,15 @@ export function ServicesSection() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            placeholder="جستجوی نام سرویس…"
-            className="pe-9"
-          />
-        </div>
+      <ListToolbar>
+        <SearchInput
+          value={search}
+          onValueChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          placeholder="جستجوی نام سرویس…"
+        />
         <NativeSelect
           value={lineId}
           onChange={(event) => {
@@ -121,21 +107,18 @@ export function ServicesSection() {
             </option>
           ))}
         </NativeSelect>
-        <Button
-          onClick={() => {
-            setEditing(null);
-            setDialogOpen(true);
-          }}
-        >
+        <Link href="/admin/services/new" className={buttonVariants()}>
           <Plus className="size-4" />
           افزودن سرویس
-        </Button>
-      </div>
+        </Link>
+      </ListToolbar>
 
       <DataTable
         columns={columns}
         rows={data?.data ?? []}
         loading={isLoading}
+        error={isError}
+        onRetry={() => refetch()}
         rowKey={(row) => row.id}
         emptyMessage="سرویسی یافت نشد."
       />
@@ -148,13 +131,6 @@ export function ServicesSection() {
           onPageChange={setPage}
         />
       ) : null}
-
-      <ServiceFormDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        service={editing}
-        lines={lines ?? []}
-      />
 
       <ConfirmDialog
         open={Boolean(deleting)}
