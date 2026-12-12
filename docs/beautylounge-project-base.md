@@ -29,16 +29,38 @@ beautylounge\
 - `layout.tsx` روی `lang="en"` و فونت Geist است → برای فارسی/RTL بازنویسی می‌شود.
 - `AGENTS.md` هشدار می‌دهد **این Next.js نسخهٔ ۱۶ است و breaking change دارد** → پیش از نوشتن کد، مستندات داخل `node_modules/next/dist/docs/` خوانده شود.
 
-### محیط لوکال توسعه
+### محیط لوکال توسعه (نصب‌شده)
 
-| ابزار | وضعیت |
+| ابزار | نسخه |
 |---|---|
-| Node v24.12 + npm 11.6.2 (`npm.cmd`) | موجود |
-| Git 2.52 | موجود |
-| PHP / Composer / PostgreSQL | نصب نیست `[TBD]` |
+| Node.js | v24.12.0 |
+| npm | 11.6.2 (فقط `npm.cmd`) |
+| Git | 2.52.0 |
+| PHP | 8.4.28 (ZTS) + افزونه‌های openssl/curl/pgsql/pdo_pgsql/mbstring/intl/gd/zip/sodium/exif/opcache/bcmath |
+| Composer | 2.11.4 (wrapper: `C:\Users\Sina\bin\composer.cmd`) |
+| PostgreSQL | 17.12 (سرویس `postgresql-x64-17`، دیتابیس `beautylounge`، کاربر `postgres`) |
+| Laravel Framework | 13.46.0 |
+| Next.js / React | 16.5.1 / 19.3.1 |
 | Docker | لوکال نداریم (فقط سرور) |
 
-نکته: اجرای `npm` در PowerShell توسط Execution Policy بلاک است؛ از `npm.cmd` / `npx.cmd` استفاده می‌شود.
+نکات محیطی مهم:
+
+- اجرای `npm` در PowerShell توسط Execution Policy بلاک است → از `npm.cmd` استفاده می‌شود.
+- `npx` روی درایو `S:` خطای `ECOMPROMISED` می‌دهد → به‌جای آن از باینری محلی (`node node_modules/<pkg>/...`) استفاده می‌شود.
+- نصب پکیج‌های Composer گاهی به‌صورت موقت «Permission denied» می‌دهد؛ یک‌بار دیگر تلاش کافی است.
+
+### دستورهای توسعهٔ لوکال
+
+بک‌اند (پوشهٔ `back-end`):
+- `php artisan serve --port=8000`
+- `php artisan migrate`
+- `php artisan test`
+- `vendor/bin/pint` و `vendor/bin/phpstan analyse`
+
+فرانت‌اند (پوشهٔ `front-end`):
+- `npm.cmd run dev` (روی `localhost:3000`)
+- `npm.cmd run build` · `npm.cmd run lint` · `npm.cmd run typecheck`
+- dev: مسیرهای `/api/*` و `/sanctum/*` به `http://127.0.0.1:8000` پروکسی می‌شوند (same-origin).
 
 ---
 
