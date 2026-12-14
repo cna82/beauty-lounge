@@ -67,7 +67,7 @@ export function Topbar({
           type="button"
           onClick={onOpenSearch}
           aria-label="جستجوی سریع"
-          className="group/search flex h-8 items-center gap-2 rounded-lg border border-border bg-card/70 px-2 text-caption text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/25 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 sm:h-9 sm:w-56 sm:px-3"
+          className="group/search flex h-10 items-center gap-2 rounded-lg border border-border bg-card/70 px-2 text-caption text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/25 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:w-56 sm:px-3"
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           <span className="hidden flex-1 text-start sm:inline">جستجوی سریع…</span>

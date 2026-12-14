@@ -116,7 +116,7 @@ export default function LoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl glass-strong shadow-floating ring-1 ring-foreground/[0.07] lg:grid-cols-2 dark:ring-foreground/10">
+      <div className="relative grid w-full max-w-md overflow-hidden rounded-3xl glass-strong shadow-floating ring-1 ring-foreground/[0.07] lg:max-w-5xl lg:grid-cols-2 dark:ring-foreground/10">
         {/* Illustration panel */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-9 text-primary-foreground lg:flex">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-white/70">

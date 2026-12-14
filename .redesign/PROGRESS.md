@@ -104,7 +104,24 @@ Gates (must be green at the end of every phase):
 - [x] Verified: no hardcoded colours in `components/ui`; no `ring-3` focus rings remain.
 - [x] Gates: typecheck ✅ · lint ✅ · format:check ✅ · test ✅ · build ✅
 
-## Phase 3 — App shell
+## Phase 3 — App shell — IN PROGRESS
+
+- [x] Shell re-themes automatically from the token layer (sidebar = brand green `sage-800`
+      light / `sage-950` dark, ivory text, champagne active indicator, dark sage logo on the
+      champagne chip).
+- [x] Removed Persian letter-spacing from sidebar section labels and the brand lockups.
+- [x] Topbar quick-search control raised to 40px and its focus ring normalised.
+- [x] **Login** verified in-browser, light + dark: card now `max-w-md` below `lg` (was a
+      5xl-wide single-column card), brand chip, sage CTA, Estedad heading, 0 console errors.
+- [ ] Sidebar/topbar/user-menu/command-palette/mobile-drawer full state audit (hover, focus,
+      collapsed, drawer, reduced-motion) — needs a running API for the authenticated shell.
+- [ ] Page container + page-header rhythm pass across every route.
+
+**Environment note:** the Laravel API is not running locally (`/api/v1/auth/me` → 500), so
+`/admin`, `/staff` and `/customer` redirect to `/login`. The authenticated shell and all admin
+pages could not be verified visually this pass. Start the backend (`php artisan serve` +
+`migrate`) to continue.
+
 ## Phase 4 — Pages (every route)
 ## Phase 5 — Charts, tables, forms
 ## Phase 6 — Audits (dark / RTL / responsive / a11y / perf)
