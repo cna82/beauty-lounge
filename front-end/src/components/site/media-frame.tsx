@@ -61,8 +61,8 @@ export function ArchFrame({
   innerClassName?: string;
 }) {
   return (
-    <div className={cn("arch arch-outline relative p-2.5", className)}>
-      <div className={cn("arch relative h-full w-full overflow-hidden", innerClassName)}>
+    <div className={cn("arch-outline relative arch p-2.5", className)}>
+      <div className={cn("relative h-full w-full overflow-hidden arch", innerClassName)}>
         {children}
       </div>
     </div>

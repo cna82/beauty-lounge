@@ -259,7 +259,7 @@ export default function HomePage() {
               tone="warm"
               chip="فضای کلینیک · تصویر نمادین"
               dense
-              className="arch aspect-[4/5] w-full shadow-[var(--site-shadow-card)]"
+              className="aspect-[4/5] w-full arch shadow-[var(--site-shadow-card)]"
             />
             <div className="border-ink/8 bg-paper/92 absolute -start-4 bottom-10 hidden w-56 rounded-2xl border p-4 shadow-[0_24px_48px_-32px_rgba(23,59,49,0.55)] backdrop-blur sm:block">
               <p className="serif text-champagne text-[0.6rem] tracking-[0.26em] uppercase">

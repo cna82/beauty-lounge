@@ -32,7 +32,7 @@ export function BeforeAfter({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div
-        className="ba-frame arch border-ink/10 relative aspect-[4/5] w-full overflow-hidden border shadow-[var(--site-shadow-card)] sm:aspect-[5/6]"
+        className="ba-frame border-ink/10 relative aspect-[4/5] w-full overflow-hidden arch border shadow-[var(--site-shadow-card)] sm:aspect-[5/6]"
         style={{ "--ba-pos": `${position}%` } as CSSProperties}
       >
         {/* after (full) */}

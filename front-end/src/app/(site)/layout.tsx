@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import "./site.css";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -8,43 +7,8 @@ import { JsonLd } from "@/components/site/json-ld";
 import { beautySalonJsonLd } from "@/lib/site-jsonld";
 import { siteConfig, siteTheme } from "@/config/site";
 
-/* ------------------------------------------------------------------ *
- *  Self-hosted variable fonts, scoped to the showcase route group.
- *  Vazirmatn (body) is loaded once in the root layout; Estedad adds the
- *  display voice and Cormorant supplies tiny Latin editorial accents.
- * ------------------------------------------------------------------ */
-
-const estedadArabic = localFont({
-  src: "./fonts/estedad-arabic.woff2",
-  variable: "--font-estedad-ar",
-  display: "swap",
-  weight: "100 900",
-  style: "normal",
-  preload: true,
-  fallback: ["Vazirmatn", "Tahoma", "sans-serif"],
-});
-
-const estedadLatin = localFont({
-  src: "./fonts/estedad-latin.woff2",
-  variable: "--font-estedad-latin",
-  display: "swap",
-  weight: "100 900",
-  style: "normal",
-  preload: true,
-  fallback: ["Vazirmatn", "system-ui", "sans-serif"],
-});
-
-const cormorant = localFont({
-  src: "./fonts/cormorant-latin.woff2",
-  variable: "--font-cormorant",
-  display: "swap",
-  weight: "300 700",
-  style: "normal",
-  preload: false,
-  fallback: ["Georgia", "Times New Roman", "serif"],
-});
-
-const fontVars = `${estedadArabic.variable} ${estedadLatin.variable} ${cormorant.variable}`;
+/* Fonts (Vazirmatn · Estedad · Cormorant) are loaded once in the root layout
+ * and exposed as global CSS variables, so this group only scopes its styles. */
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -94,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className={`site-shell flex min-h-svh flex-col ${fontVars}`}>
+    <div className="site-shell flex min-h-svh flex-col">
       <a href="#main-content" className="skip-link">
         رفتن به محتوای اصلی
       </a>

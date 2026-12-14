@@ -59,16 +59,30 @@ Gates (must be green at the end of every phase):
 
 ---
 
-## Phase 1 — Foundations (tokens + fonts)
+## Phase 1 — Foundations (tokens + fonts) — DONE
 
-- [ ] Token map rewritten to the sage brand (`#527148`), light + dark, all contrast pairs verified
-- [ ] Sage 50–950 scale, gold `#C6AA5D` + text-safe gold, rose destructive, eucalyptus success,
-      amber warning, teal info
-- [ ] Neutrals re-tinted to hue ≈138°, chart ramp (6 colours, both themes), green-tinted elevation
-- [ ] Estedad moved to the root layout (`--font-estedad`), Cormorant for Latin display,
-      Vazirmatn body, Geist mono
-- [ ] Zero letter-spacing on Persian; `forced-colors` block
-- [ ] Gates green
+- [x] Token map rewritten on the sage brand (`--sage-50…950` + `--gold-500` as theme-independent
+      ramps; every semantic token now derives from them). Anchor `#527148` → `--primary`,
+      `--ring`, focus, active states; sidebar is brand green with ivory text and a champagne
+      indicator; darkest variant in dark mode.
+- [x] Full light + dark themes. Verified contrast (WCAG 2.2 AA) with a scratch OKLCH→sRGB script
+      for 38 pairs including composited badge tints (e.g. success text on `success/14`,
+      sidebar states, `primary` on `accent`). Three values were adjusted after failing:
+      light success `#35704F`, light info `#3A6B7F`, dark primary `sage-400`.
+- [x] Neutrals re-tinted to hue ≈138° with very low chroma; charts re-ramped to
+      6 harmonised categorical colours (sage, gold, rose, eucalyptus, sand, forest) in both themes.
+- [x] Typography unified: Estedad loads **once in the root layout** (`--font-estedad-ar`,
+      `--font-estedad-latin`), Cormorant for Latin display (`--font-cormorant`), Vazirmatn body,
+      Geist Mono. Removed the duplicated font loading from `(site)/layout.tsx` and moved the
+      woff2 files to `src/app/fonts/`.
+- [x] Zero letter-spacing on Persian: removed `letter-spacing` from every `--text-*` token
+      (display/title/heading/overline). Added `tracking-brand` for Latin display only.
+- [x] Body line-height 1.75, headings 1.35–1.45.
+- [x] `forced-colors` support added (unlayered, no `!important`).
+- [x] Public site re-anchored: `.site-shell` now draws every green/gold from the shared ramp and
+      the redundant `.dark .site-shell` override was removed (it owns its palette locally and
+      stays light by design).
+- [x] Gates: typecheck ✅ · lint ✅ · format:check ✅ · test ✅ 55 · build ✅
 
 ## Phase 2 — Primitives
 ## Phase 3 — App shell

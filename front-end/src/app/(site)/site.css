@@ -41,7 +41,11 @@
 }
 
 .site-shell {
-  /* ---- scoped tokens (also forced in .dark) ---- */
+  /* ---- scoped tokens ----
+     The showcase keeps its warm editorial neutrals but now draws every green
+     and gold from the shared brand ramp in globals.css, so the whole product
+     uses one anchor (#527148). `.site-shell` defines its palette locally, so
+     it stays light even when the admin theme is dark. */
   --radius: 1.15rem;
   --background: #f6f2ea;
   --foreground: #1a2c26;
@@ -49,11 +53,11 @@
   --card-foreground: #1a2c26;
   --popover: #fffdf8;
   --popover-foreground: #1a2c26;
-  --primary: #2f6b5a;
+  --primary: var(--sage-700);
   --primary-foreground: #fbfaf4;
-  --gold: #c3a06a;
+  --gold: var(--gold-500);
   --gold-foreground: #3b2b16;
-  --brand: #21604e;
+  --brand: var(--sage-900);
   --secondary: #eee6d8;
   --secondary-foreground: #243e36;
   --muted: #f0eadf;
@@ -62,8 +66,8 @@
   --accent-foreground: #1f3d34;
   --border: #e3dccd;
   --input: #dcd4c3;
-  --ring: #2f6b5a;
-  --success: #4c7c61;
+  --ring: var(--sage-700);
+  --success: var(--sage-600);
   --success-foreground: #f6fbf7;
   --warning: #b8893f;
   --warning-foreground: #2d2110;
@@ -71,15 +75,18 @@
   --info-foreground: #f7fbfd;
   --destructive: #b05b4d;
   --destructive-foreground: #fff8f6;
+  --surface-1: #fffdf8;
+  --surface-2: #f3eee4;
+  --surface-3: #ebe5d9;
 
   --site-cream: #f6f2ea;
   --site-paper: #fffdf8;
   --site-ink: #172823;
-  --site-jade: #2f6b5a;
-  --site-jade-deep: #173b31;
-  --site-sage: #b3c8ba;
-  --site-sage-soft: #dfe9e1;
-  --site-champagne: #c3a06a;
+  --site-jade: var(--sage-700);
+  --site-jade-deep: var(--sage-900);
+  --site-sage: var(--sage-300);
+  --site-sage-soft: var(--sage-100);
+  --site-champagne: var(--gold-500);
   --site-champagne-soft: #ecdfc8;
   --site-blush: #e9d6cd;
   --site-clay: #b87867;
@@ -96,30 +103,6 @@
   background-color: var(--site-cream);
   color: var(--site-ink);
   overflow-x: clip;
-}
-
-/* The admin theme lives on <html class="dark">. Keep the showcase light. */
-.dark .site-shell {
-  --background: #f6f2ea;
-  --foreground: #1a2c26;
-  --card: #fffdf8;
-  --card-foreground: #1a2c26;
-  --popover: #fffdf8;
-  --popover-foreground: #1a2c26;
-  --primary: #2f6b5a;
-  --primary-foreground: #fbfaf4;
-  --gold: #c3a06a;
-  --gold-foreground: #3b2b16;
-  --secondary: #eee6d8;
-  --secondary-foreground: #243e36;
-  --muted: #f0eadf;
-  --muted-foreground: #68716a;
-  --accent: #e7efe9;
-  --accent-foreground: #1f3d34;
-  --border: #e3dccd;
-  --input: #dcd4c3;
-  --ring: #2f6b5a;
-  color-scheme: light;
 }
 
 .site-shell ::selection {

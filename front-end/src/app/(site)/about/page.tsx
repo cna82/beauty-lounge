@@ -62,7 +62,7 @@ export default function AboutPage() {
               tone="warm"
               dense
               chip="تصویر نمادین"
-              className="arch aspect-[4/5] w-full shadow-[var(--site-shadow-card)]"
+              className="aspect-[4/5] w-full arch shadow-[var(--site-shadow-card)]"
             />
             <span className="border-champagne/40 bg-cream absolute -start-4 -bottom-4 flex size-20 flex-col items-center justify-center rounded-full border text-center">
               <Sparkle className="size-4" />
@@ -87,7 +87,7 @@ export default function AboutPage() {
                 tone="sage"
                 dense
                 chip="فضای کلینیک · تصویر نمادین"
-                className="arch aspect-[4/5] w-full max-w-md shadow-[var(--site-shadow-card)]"
+                className="aspect-[4/5] w-full max-w-md arch shadow-[var(--site-shadow-card)]"
               />
             </Reveal>
             <div className="border-ink/8 bg-paper/92 pointer-events-none absolute -end-6 bottom-8 hidden w-52 rounded-2xl border p-4 shadow-[0_24px_48px_-32px_rgba(23,59,49,0.55)] backdrop-blur lg:block">
