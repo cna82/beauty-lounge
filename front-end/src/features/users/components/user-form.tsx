@@ -3,12 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { AtSign, ShieldCheck, UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
+import { FormActions, FormField, FormSection } from "@/components/form/form-layout";
 import { useCreateUser, useRoles, useUpdateUser } from "../hooks";
 import { userSchema, type UserFormValues } from "../schema";
 import { roleLabel, type User } from "../types";
@@ -31,6 +29,7 @@ export function UserForm({ user }: { user?: User | null }) {
   });
 
   const submitting = create.isPending || update.isPending;
+  const errors = form.formState.errors;
 
   function onSubmit(values: UserFormValues) {
     const payload = {
@@ -49,58 +48,60 @@ export function UserForm({ user }: { user?: User | null }) {
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="u-name">نام</Label>
-            <Input id="u-name" {...form.register("name")} />
-            {form.formState.errors.name ? (
-              <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
-            ) : null}
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <FormSection
+        title="اطلاعات کاربر"
+        description="نام، شمارهٔ موبایل و نقش دسترسی کاربر"
+        icon={UserRound}
+      >
+        <FormField label="نام" htmlFor="u-name" required error={errors.name?.message} full>
+          <Input id="u-name" {...form.register("name")} />
+        </FormField>
+        <FormField
+          label="شماره موبایل"
+          htmlFor="u-phone"
+          required
+          error={errors.phone?.message}
+          hint="با این شماره وارد می‌شود."
+        >
+          <Input id="u-phone" inputMode="numeric" dir="ltr" {...form.register("phone")} />
+        </FormField>
+        <FormField label="نقش" required error={errors.role?.message}>
+          <NativeSelect aria-label="نقش" {...form.register("role")}>
+            {(roles ?? ["customer"]).map((role) => (
+              <option key={role} value={role}>
+                {roleLabel(role)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField label="ایمیل (اختیاری)" htmlFor="u-email" error={errors.email?.message} full>
+          <div className="relative">
+            <AtSign
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              id="u-email"
+              type="email"
+              dir="ltr"
+              className="ps-9"
+              {...form.register("email")}
+            />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="u-phone">شماره موبایل</Label>
-              <Input id="u-phone" inputMode="numeric" {...form.register("phone")} />
-              {form.formState.errors.phone ? (
-                <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="u-role">نقش</Label>
-              <NativeSelect id="u-role" {...form.register("role")}>
-                {(roles ?? ["customer"]).map((role) => (
-                  <option key={role} value={role}>
-                    {roleLabel(role)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="u-email">ایمیل (اختیاری)</Label>
-            <Input id="u-email" type="email" dir="ltr" {...form.register("email")} />
-            {form.formState.errors.email ? (
-              <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
-            ) : null}
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/admin/users")}
-              disabled={submitting}
-            >
-              انصراف
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              <Save className="size-4" />
-              {submitting ? "در حال ذخیره…" : "ذخیره"}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+        </FormField>
+      </FormSection>
+
+      <FormActions
+        onCancel={() => router.push("/admin/users")}
+        submitting={submitting}
+        extra={
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="size-3.5" aria-hidden="true" />
+            انتساب نقش فقط توسط مدیر انجام می‌شود.
+          </span>
+        }
+      />
+    </form>
   );
 }

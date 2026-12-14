@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NativeSelect } from "@/components/native-select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
-import { ListToolbar } from "@/components/list/list-toolbar";
 import { SearchInput } from "@/components/list/search-input";
 import { Pagination } from "@/components/pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -36,46 +36,78 @@ export function ServicesSection() {
     {
       key: "name",
       header: "نام سرویس",
+      cardRole: "title",
       render: (row) => <span className="font-medium">{row.name}</span>,
     },
     {
       key: "line",
       header: "لاین",
-      render: (row) => (
-        <span className="text-muted-foreground">{row.service_line?.name ?? "-"}</span>
-      ),
+      render: (row) =>
+        row.service_line?.name ? (
+          <Badge variant="muted">{row.service_line.name}</Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
     },
     {
       key: "duration",
       header: "مدت",
-      render: (row) => `${formatNumber(row.duration_minutes)} دقیقه`,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">
+          {formatNumber(row.duration_minutes)} دقیقه
+        </span>
+      ),
     },
-    { key: "price", header: "قیمت", render: (row) => formatToman(row.price) },
+    {
+      key: "price",
+      header: "قیمت",
+      render: (row) => <span className="font-medium tabular">{formatToman(row.price)}</span>,
+    },
     {
       key: "is_active",
       header: "وضعیت",
-      render: (row) => (
-        <Badge variant={row.is_active ? "secondary" : "outline"}>
-          {row.is_active ? "فعال" : "غیرفعال"}
-        </Badge>
-      ),
+      render: (row) =>
+        row.is_active ? (
+          <Badge variant="success">فعال</Badge>
+        ) : (
+          <Badge variant="muted">غیرفعال</Badge>
+        ),
     },
     {
       key: "actions",
       header: "",
       className: "w-24",
       render: (row) => (
-        <div className="flex items-center gap-1">
-          <Link
-            href={`/admin/services/${row.id}/edit`}
-            aria-label="ویرایش"
-            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-          >
-            <Pencil className="size-4" />
-          </Link>
-          <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
-            <Trash2 className="size-4 text-destructive" />
-          </Button>
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Link
+                  href={`/admin/services/${row.id}/edit`}
+                  aria-label="ویرایش سرویس"
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                />
+              }
+            >
+              <Pencil className="size-4" />
+            </TooltipTrigger>
+            <TooltipContent>ویرایش</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="حذف سرویس"
+                  onClick={() => setDeleting(row)}
+                />
+              }
+            >
+              <Trash2 className="size-4 text-destructive" />
+            </TooltipTrigger>
+            <TooltipContent>حذف</TooltipContent>
+          </Tooltip>
         </div>
       ),
     },
@@ -83,37 +115,44 @@ export function ServicesSection() {
 
   return (
     <div className="space-y-4">
-      <ListToolbar>
-        <SearchInput
-          value={search}
-          onValueChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          placeholder="جستجوی نام سرویس…"
-        />
-        <NativeSelect
-          value={lineId}
-          onChange={(event) => {
-            setLineId(Number(event.target.value));
-            setPage(1);
-          }}
-          className="w-48"
-        >
-          <option value={0}>همهٔ لاین‌ها</option>
-          {(lines ?? []).map((line) => (
-            <option key={line.id} value={line.id}>
-              {line.name}
-            </option>
-          ))}
-        </NativeSelect>
-        <Link href="/admin/services/new" className={buttonVariants()}>
-          <Plus className="size-4" />
-          افزودن سرویس
-        </Link>
-      </ListToolbar>
-
       <DataTable
+        densityToggle
+        title="فهرست سرویس‌ها"
+        toolbar={
+          <>
+            <SearchInput
+              value={search}
+              onValueChange={(value) => {
+                setSearch(value);
+                setPage(1);
+              }}
+              placeholder="جستجوی نام سرویس…"
+            />
+            <NativeSelect
+              aria-label="فیلتر لاین"
+              className="w-48"
+              value={lineId}
+              onChange={(event) => {
+                setLineId(Number(event.target.value));
+                setPage(1);
+              }}
+            >
+              <option value={0}>همهٔ لاین‌ها</option>
+              {(lines ?? []).map((line) => (
+                <option key={line.id} value={line.id}>
+                  {line.name}
+                </option>
+              ))}
+            </NativeSelect>
+            <Link
+              href="/admin/services/new"
+              className={buttonVariants({ variant: "brand", size: "default" })}
+            >
+              <Plus className="size-4" />
+              افزودن سرویس
+            </Link>
+          </>
+        }
         columns={columns}
         rows={data?.data ?? []}
         loading={isLoading}
@@ -138,7 +177,7 @@ export function ServicesSection() {
           if (!open) setDeleting(null);
         }}
         title="حذف سرویس"
-        description={`آیا از حذف «${deleting?.name ?? ""}» مطمئن هستید؟`}
+        description={`آیا از حذف «${deleting?.name ?? ""}» مطمئن هستید؟ این عمل بازگشت‌پذیر نیست.`}
         confirmLabel="حذف"
         loading={remove.isPending}
         onConfirm={() => {

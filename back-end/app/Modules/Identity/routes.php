@@ -7,8 +7,8 @@ use App\Modules\Identity\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::post('/request-otp', [AuthController::class, 'requestOtp'])->middleware('throttle:20,1');
-    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:20,1');
+    Route::post('/request-otp', [AuthController::class, 'requestOtp'])->middleware('throttle:login');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
@@ -16,7 +16,7 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin', 'throttle:api'])->prefix('admin')->group(function () {
     Route::get('/me', [AdminController::class, 'me']);
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
     Route::get('/experts', [ExpertController::class, 'index']);

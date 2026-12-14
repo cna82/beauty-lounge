@@ -34,8 +34,52 @@ export function formatJalaliDateTime(value: Date | string): string {
   return formatJalaliDate(value, { dateStyle: "medium", timeStyle: "short" });
 }
 
+/** Short Jalali form, e.g. "۱ فروردین ۱۴۰۳". */
+export function formatJalaliShort(value: Date | string): string {
+  return formatJalaliDate(value, { day: "numeric", month: "long", year: "numeric" });
+}
+
+/** Jalali form with weekday, e.g. "شنبه ۱ فروردین ۱۴۰۳". */
+export function formatJalaliWeekday(value: Date | string): string {
+  return formatJalaliDate(value, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** Month/year only, e.g. "فروردین ۱۴۰۳". */
+export function formatJalaliMonthYear(value: Date | string): string {
+  return formatJalaliDate(value, { month: "long", year: "numeric" });
+}
+
+/** Format a percentage with Persian digits (e.g. "۱۲٪"). */
+export function formatPercent(value: number): string {
+  return `${faNumberFormatter.format(Math.round(value))}٪`;
+}
+
+/** Human Persian duration from a minute count (e.g. "۱ ساعت و ۳۰ دقیقه"). */
+export function formatDuration(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+
+  const parts: string[] = [];
+  if (hours > 0) parts.push(`${faNumberFormatter.format(hours)} ساعت`);
+  if (mins > 0) parts.push(`${faNumberFormatter.format(mins)} دقیقه`);
+
+  return parts.length ? parts.join(" و ") : "۰ دقیقه";
+}
+
+/** Today's date as an ISO (Gregorian) date string, for default values. */
+export function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 /** Return Jalali date parts, useful for custom date pickers. */
 export function toJalaliParts(value: Date | string) {
   const date = typeof value === "string" ? new Date(value) : value;
+
   return toJalaali(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }

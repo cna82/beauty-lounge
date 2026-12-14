@@ -4,6 +4,9 @@ const isDev = process.env.NODE_ENV === "development";
 const apiProxyTarget = process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
+  // Temporary/opt-in build directory so a production build can run beside a
+  // live `next dev` process (both processes otherwise share `.next`).
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   experimental: {
     agentFeedback: true,
   },

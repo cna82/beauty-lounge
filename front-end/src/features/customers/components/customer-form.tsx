@@ -1,16 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { FileText, Phone, Plus, StickyNote, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
+import { FormActions, FormField, FormSection } from "@/components/form/form-layout";
 import { useServiceLines } from "@/features/services/hooks";
 import { useCreateCustomer, useUpdateCustomer } from "../hooks";
 import { customerSchema, type CustomerFormValues } from "../schema";
@@ -46,7 +46,9 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
   });
 
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "phones" });
+  const watchedPhones = useWatch({ control: form.control, name: "phones" });
   const submitting = create.isPending || update.isPending;
+  const errors = form.formState.errors;
 
   function onSubmit(values: CustomerFormValues) {
     const payload = {
@@ -76,177 +78,159 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="c-file">شمارهٔ پرونده</Label>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <FormSection
+        title="مشخصات پرونده"
+        description="اطلاعات هویتی و انتساب مشتری به لاین خدمات"
+        icon={UserRound}
+      >
+        <FormField label="شمارهٔ پرونده" htmlFor="c-file" hint="خالی بگذارید تا خودکار تولید شود.">
+          <Input
+            id="c-file"
+            inputMode="numeric"
+            placeholder="خودکار"
+            {...form.register("file_number")}
+          />
+        </FormField>
+        <FormField label="نام" htmlFor="c-first" required error={errors.first_name?.message}>
+          <Input id="c-first" {...form.register("first_name")} />
+        </FormField>
+        <FormField label="نام خانوادگی" htmlFor="c-last" required error={errors.last_name?.message}>
+          <Input id="c-last" {...form.register("last_name")} />
+        </FormField>
+        <FormField label="کد ملی" htmlFor="c-national" error={errors.national_id?.message}>
+          <Input id="c-national" inputMode="numeric" dir="ltr" {...form.register("national_id")} />
+        </FormField>
+        <FormField label="نام پدر" htmlFor="c-father">
+          <Input id="c-father" {...form.register("father_name")} />
+        </FormField>
+        <FormField label="تاریخ تولد">
+          <Controller
+            control={form.control}
+            name="birth_date"
+            render={({ field }) => (
+              <JalaliDatePicker
+                id="c-birth"
+                value={field.value ?? ""}
+                disabled={submitting}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </FormField>
+        <FormField label="لاین مشتری" required error={errors.service_line_id?.message}>
+          <NativeSelect
+            aria-label="لاین مشتری"
+            {...form.register("service_line_id", { valueAsNumber: true })}
+          >
+            {(lines ?? []).map((line) => (
+              <option key={line.id} value={line.id}>
+                {line.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField label="معرف" htmlFor="c-referrer">
+          <Input id="c-referrer" {...form.register("referrer")} />
+        </FormField>
+      </FormSection>
+
+      <FormSection
+        title="شماره‌های تماس"
+        description="می‌توانید چند شماره ثبت کنید و یکی را اصلی کنید."
+        icon={Phone}
+        contentClassName="sm:grid-cols-1"
+      >
+        <div className="space-y-2.5">
+          {fields.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border bg-surface-2/40 px-3 py-6 text-center text-caption text-muted-foreground">
+              هنوز شماره‌ای ثبت نشده است.
+            </p>
+          ) : null}
+
+          {fields.map((field, index) => (
+            <div
+              key={field.id}
+              className="flex flex-wrap items-start gap-2 rounded-lg border border-border/60 bg-surface-2/40 p-2.5"
+            >
+              <div className="min-w-40 flex-1">
+                <Input
+                  placeholder="مثلاً ۰۹۱۲۱۱۱۸۹۹۸"
+                  dir="ltr"
+                  aria-label={`شمارهٔ تلفن ${index + 1}`}
+                  {...form.register(`phones.${index}.phone`)}
+                />
+                {errors.phones?.[index]?.phone ? (
+                  <p className="mt-1 text-[0.75rem] font-medium text-destructive" role="alert">
+                    {errors.phones[index]?.phone?.message}
+                  </p>
+                ) : null}
+              </div>
               <Input
-                id="c-file"
-                inputMode="numeric"
-                placeholder="خودکار"
-                {...form.register("file_number")}
+                className="w-32"
+                placeholder="برچسب"
+                aria-label={`برچسب شمارهٔ ${index + 1}`}
+                {...form.register(`phones.${index}.label`)}
               />
-              {form.formState.errors.file_number ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.file_number.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-first">نام</Label>
-              <Input id="c-first" {...form.register("first_name")} />
-              {form.formState.errors.first_name ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.first_name.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-last">نام خانوادگی</Label>
-              <Input id="c-last" {...form.register("last_name")} />
-              {form.formState.errors.last_name ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.last_name.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="c-national">کد ملی</Label>
-              <Input
-                id="c-national"
-                inputMode="numeric"
-                dir="ltr"
-                {...form.register("national_id")}
-              />
-              {form.formState.errors.national_id ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.national_id.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-father">نام پدر</Label>
-              <Input id="c-father" {...form.register("father_name")} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-birth">تاریخ تولد</Label>
-              <Controller
-                control={form.control}
-                name="birth_date"
-                render={({ field }) => (
-                  <JalaliDatePicker
-                    id="c-birth"
-                    value={field.value ?? ""}
-                    disabled={submitting}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="c-line">لاین مشتری</Label>
-              <NativeSelect
-                id="c-line"
-                {...form.register("service_line_id", { valueAsNumber: true })}
-              >
-                {(lines ?? []).map((line) => (
-                  <option key={line.id} value={line.id}>
-                    {line.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              {form.formState.errors.service_line_id ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.service_line_id.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-referrer">معرف</Label>
-              <Input id="c-referrer" {...form.register("referrer")} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>شماره‌های تلفن</Label>
-            <div className="space-y-2">
-              {fields.map((field, index) => (
-                <div key={field.id} className="flex flex-wrap items-start gap-2">
-                  <div className="flex-1">
-                    <Input
-                      placeholder="مثلاً 09121118998"
-                      dir="ltr"
-                      {...form.register(`phones.${index}.phone`)}
-                    />
-                    {form.formState.errors.phones?.[index]?.phone ? (
-                      <p className="mt-1 text-xs text-destructive">
-                        {form.formState.errors.phones[index]?.phone?.message}
-                      </p>
-                    ) : null}
-                  </div>
-                  <Input
-                    className="w-32"
-                    placeholder="برچسب"
-                    {...form.register(`phones.${index}.label`)}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="حذف شماره"
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
-                </div>
-              ))}
+              <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-caption text-muted-foreground">
+                <Checkbox
+                  checked={Boolean(watchedPhones?.[index]?.is_primary)}
+                  onCheckedChange={(checked) =>
+                    form.setValue(`phones.${index}.is_primary`, Boolean(checked), {
+                      shouldDirty: true,
+                    })
+                  }
+                />
+                اصلی
+              </label>
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => append({ phone: "", label: "", is_primary: fields.length === 0 })}
+                variant="ghost"
+                size="icon-sm"
+                aria-label="حذف شماره"
+                onClick={() => remove(index)}
               >
-                <Plus className="size-4" />
-                افزودن شماره
+                <Trash2 className="size-4 text-destructive" />
               </Button>
             </div>
-          </div>
+          ))}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="c-address">آدرس</Label>
-              <Textarea id="c-address" rows={2} {...form.register("address")} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-notes">یادداشت</Label>
-              <Textarea id="c-notes" rows={2} {...form.register("notes")} />
-            </div>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => append({ phone: "", label: "", is_primary: fields.length === 0 })}
+          >
+            <Plus className="size-4" />
+            افزودن شماره
+          </Button>
+        </div>
+      </FormSection>
 
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/admin/customers")}
-              disabled={submitting}
-            >
-              انصراف
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              <Save className="size-4" />
-              {submitting ? "در حال ذخیره…" : "ذخیره"}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <FormSection
+        title="توضیحات"
+        description="آدرس و یادداشت‌های داخلی"
+        icon={StickyNote}
+        contentClassName="sm:grid-cols-2"
+      >
+        <FormField label="آدرس" htmlFor="c-address">
+          <Textarea id="c-address" rows={3} {...form.register("address")} />
+        </FormField>
+        <FormField label="یادداشت" htmlFor="c-notes">
+          <Textarea id="c-notes" rows={3} {...form.register("notes")} />
+        </FormField>
+      </FormSection>
+
+      <FormActions
+        onCancel={() => router.push("/admin/customers")}
+        submitting={submitting}
+        extra={
+          <span className="flex items-center gap-1.5">
+            <FileText className="size-3.5" aria-hidden="true" />
+            {isEdit ? "ویرایش پروندهٔ مشتری" : "ثبت پروندهٔ مشتری جدید"}
+          </span>
+        }
+      />
+    </form>
   );
 }

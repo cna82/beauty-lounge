@@ -1,6 +1,9 @@
 import { apiClient } from "@/lib/api-client";
 import type {
+  CustomerReport,
+  CustomerReportParams,
   ExpertReport,
+  ExpertReportParams,
   ExportFormat,
   ExportType,
   Granularity,
@@ -45,7 +48,7 @@ export async function getServices(
   return data.services;
 }
 
-export async function getExperts(params: RangeParams): Promise<ExpertReport[]> {
+export async function getExperts(params: ExpertReportParams): Promise<ExpertReport[]> {
   const { data } = await apiClient.get<{ experts: ExpertReport[] }>("/admin/reports/experts", {
     params,
   });
@@ -53,17 +56,23 @@ export async function getExperts(params: RangeParams): Promise<ExpertReport[]> {
   return data.experts;
 }
 
+export async function getCustomersReport(params: CustomerReportParams): Promise<CustomerReport> {
+  const { data } = await apiClient.get<CustomerReport>("/admin/reports/customers", { params });
+
+  return data;
+}
+
 export function reportExportUrl(
   type: ExportType,
   format: ExportFormat,
-  params: RangeParams & { service_line_id?: number },
+  params: Record<string, string | number | undefined>,
 ): string {
   const query = new URLSearchParams();
   query.set("type", type);
   query.set("format", format);
-  if (params.from) query.set("from", params.from);
-  if (params.to) query.set("to", params.to);
-  if (params.service_line_id) query.set("service_line_id", String(params.service_line_id));
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "" && value !== null) query.set(key, String(value));
+  }
 
   return `${API_BASE}/admin/reports/export?${query.toString()}`;
 }
@@ -71,7 +80,7 @@ export function reportExportUrl(
 export function downloadReport(
   type: ExportType,
   format: ExportFormat,
-  params: RangeParams & { service_line_id?: number },
+  params: Record<string, string | number | undefined>,
 ): void {
   const anchor = document.createElement("a");
   anchor.href = reportExportUrl(type, format, params);

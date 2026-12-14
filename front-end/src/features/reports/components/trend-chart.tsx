@@ -1,10 +1,10 @@
 "use client";
 
 import {
+  Area,
   Bar,
   CartesianGrid,
   ComposedChart,
-  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -42,15 +42,23 @@ function ChartTooltip({
   const visits = Number(payload.find((item) => item.dataKey === "visits")?.value ?? 0);
 
   return (
-    <div dir="rtl" className="rounded-lg border border-border bg-popover p-3 text-xs shadow-md">
-      <div className="mb-2 font-medium">{label}</div>
-      <div className="flex items-center justify-between gap-6">
-        <span className="text-muted-foreground">درآمد</span>
-        <span>{formatToman(revenue)}</span>
-      </div>
-      <div className="flex items-center justify-between gap-6">
-        <span className="text-muted-foreground">خدمت انجام‌شده</span>
-        <span>{formatNumber(visits)}</span>
+    <div className="min-w-44 rounded-xl border border-border/80 bg-popover/95 p-3 text-xs shadow-floating backdrop-blur-md">
+      <div className="mb-2 font-medium text-foreground">{label}</div>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-6">
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="size-2 rounded-sm bg-chart-1" aria-hidden="true" />
+            درآمد
+          </span>
+          <span className="font-medium tabular">{formatToman(revenue)}</span>
+        </div>
+        <div className="flex items-center justify-between gap-6">
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="size-2 rounded-sm bg-gold" aria-hidden="true" />
+            خدمات
+          </span>
+          <span className="font-medium tabular">{formatNumber(visits)}</span>
+        </div>
       </div>
     </div>
   );
@@ -72,13 +80,24 @@ export function TrendChart({
     <div dir="ltr" className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 12, right: 8, bottom: 0, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+          <defs>
+            <linearGradient id="trend-bar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.95} />
+              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.5} />
+            </linearGradient>
+            <linearGradient id="trend-line-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--gold)" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="var(--gold)" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="label"
             reversed
             tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
             axisLine={false}
             tickLine={false}
+            tickMargin={10}
           />
           <YAxis
             yAxisId="rev"
@@ -87,7 +106,7 @@ export function TrendChart({
             tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
             axisLine={false}
             tickLine={false}
-            width={72}
+            width={76}
           />
           <YAxis
             yAxisId="vis"
@@ -97,20 +116,26 @@ export function TrendChart({
             tickLine={false}
             width={28}
           />
-          <Tooltip content={<ChartTooltip />} />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ fill: "var(--accent)", fillOpacity: 0.5, radius: 8 }}
+          />
           <Bar
             yAxisId="rev"
             dataKey="revenue"
-            fill="var(--chart-1)"
-            radius={[6, 6, 0, 0]}
-            maxBarSize={38}
+            fill="url(#trend-bar)"
+            radius={[8, 8, 2, 2]}
+            maxBarSize={40}
           />
-          <Line
+          <Area
             yAxisId="vis"
             dataKey="visits"
+            type="monotone"
             stroke="var(--gold)"
             strokeWidth={2.5}
-            dot={{ r: 3, fill: "var(--gold)" }}
+            fill="url(#trend-line-area)"
+            dot={{ r: 3, fill: "var(--card)", stroke: "var(--gold)", strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: "var(--gold)", stroke: "var(--card)", strokeWidth: 2 }}
           />
         </ComposedChart>
       </ResponsiveContainer>

@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Opt-in production build dir (NEXT_DIST_DIR) used when a dev server runs.
+    ".next-build/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

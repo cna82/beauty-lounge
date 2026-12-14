@@ -55,8 +55,29 @@ class ReportController
     public function experts(Request $request): JsonResponse
     {
         [$from, $to] = $this->service->range($request->query('from'), $request->query('to'));
+        $lineId = $request->integer('service_line_id') ?: null;
+        $serviceId = $request->integer('service_id') ?: null;
 
-        return response()->json(['experts' => $this->service->experts($from, $to)]);
+        return response()->json([
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'experts' => $this->service->experts($from, $to, $lineId, $serviceId),
+        ]);
+    }
+
+    public function customers(Request $request): JsonResponse
+    {
+        [$from, $to] = $this->service->range($request->query('from'), $request->query('to'));
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        return response()->json($this->service->customerReport($from, $to, [
+            'search' => $request->query('search'),
+            'service_line_id' => $request->query('service_line_id'),
+            'service_id' => $request->query('service_id'),
+            'expert_id' => $request->query('expert_id'),
+            'min_price' => $request->query('min_price'),
+            'max_price' => $request->query('max_price'),
+        ], $perPage));
     }
 
     public function dashboard(): JsonResponse
@@ -71,7 +92,13 @@ class ReportController
         $format = $request->query('format') === 'xlsx' ? 'xlsx' : 'csv';
         $lineId = $request->integer('service_line_id') ?: null;
 
-        [$headers, $rows] = $this->exportData($type, $from, $to, $lineId);
+        [$headers, $rows] = $this->exportData($type, $from, $to, $lineId, [
+            'search' => $request->query('search'),
+            'service_id' => $request->query('service_id'),
+            'expert_id' => $request->query('expert_id'),
+            'min_price' => $request->query('min_price'),
+            'max_price' => $request->query('max_price'),
+        ]);
         $filename = "report-{$type}-{$from->toDateString()}_{$to->toDateString()}";
 
         if ($format === 'xlsx') {
@@ -102,9 +129,10 @@ class ReportController
     }
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return array{0: array<int, string>, 1: array<int, array<int, mixed>>}
      */
-    private function exportData(string $type, CarbonImmutable $from, CarbonImmutable $to, ?int $lineId): array
+    private function exportData(string $type, CarbonImmutable $from, CarbonImmutable $to, ?int $lineId, array $filters = []): array
     {
         return match ($type) {
             'lines' => [
@@ -118,6 +146,18 @@ class ReportController
             'experts' => [
                 ['کارشناس', 'تعداد مشتری', 'تعداد خدمت', 'درآمد (تومان)'],
                 array_map(fn ($row) => [$row['name'], $row['customers'], $row['visits'], $row['revenue']], $this->service->experts($from, $to)),
+            ],
+            'customers' => [
+                ['مشتری', 'شمارهٔ پرونده', 'خدمت', 'لاین', 'کارشناس', 'مبلغ (تومان)', 'تاریخ خدمت'],
+                array_map(fn ($row) => [
+                    $row['customer']['full_name'],
+                    $row['customer']['file_number'],
+                    $row['service']['name'] ?? '-',
+                    $row['service_line']['name'] ?? '-',
+                    $row['expert']['name'] ?? '-',
+                    $row['price'],
+                    $row['performed_at'],
+                ], $this->service->customerReport($from, $to, ['service_line_id' => $lineId, ...$filters], 1000)['data']),
             ],
             default => [
                 ['تاریخ', 'تعداد خدمت', 'درآمد (تومان)'],

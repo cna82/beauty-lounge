@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
         // Local-only convenience accounts so the panels can be tested before
         // real staff accounts exist. Never created in production.
         if (app()->environment('local')) {
+            $this->call(PersonnelSeeder::class);
+
             $admin = User::query()->firstOrCreate(
                 ['phone' => '09120000000'],
                 ['name' => 'مدیر سیستم', 'phone_verified_at' => now()],

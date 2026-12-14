@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription, AlertIcon } from "@/components/ui/alert";
+import { JalaliDatePicker } from "@/components/jalali-date-picker";
+import { FormField } from "@/components/form/form-layout";
 import { TimeField } from "@/components/time-field";
 import { useCreateHoliday } from "../hooks";
 import type { ScheduleKind } from "../types";
@@ -53,58 +57,72 @@ export function HolidayFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isBlocked ? "افزودن زمان مسدود" : "افزودن تعطیلی"}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <CalendarPlus className="size-4 text-primary" aria-hidden="true" />
+            {isBlocked ? "افزودن زمان مسدود" : "افزودن تعطیلی"}
+          </DialogTitle>
+          <DialogDescription>
+            {isBlocked
+              ? "برای یک بازهٔ مشخص در یک روز، نوبت‌دهی را قفل کنید."
+              : "تعطیلی تمام‌روز است و کل نوبت‌دهی آن روز قفل می‌شود."}
+          </DialogDescription>
         </DialogHeader>
+
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="holiday-date">تاریخ</Label>
-              <Input
-                id="holiday-date"
-                type="date"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="holiday-title">عنوان (اختیاری)</Label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="تاریخ" required>
+              <JalaliDatePicker value={date} onChange={setDate} />
+            </FormField>
+            <FormField label="عنوان (اختیاری)" htmlFor="holiday-title">
               <Input
                 id="holiday-title"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
+                placeholder="مثلاً تعطیل رسمی"
               />
-            </div>
+            </FormField>
           </div>
+
           {isBlocked ? (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>از ساعت</Label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="از ساعت">
                 <TimeField value={startTime} onChange={setStartTime} />
-              </div>
-              <div className="space-y-2">
-                <Label>تا ساعت</Label>
+              </FormField>
+              <FormField label="تا ساعت">
                 <TimeField value={endTime} onChange={setEndTime} />
-              </div>
+              </FormField>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              تعطیلی تمام‌روز است و کل نوبت‌دهی آن روز قفل می‌شود.
-            </p>
+            <Alert variant="warning">
+              <AlertIcon>
+                <CalendarPlus className="size-4" />
+              </AlertIcon>
+              <AlertDescription>
+                تعطیلی تمام‌روز است و کل نوبت‌دهی آن روز قفل می‌شود.
+              </AlertDescription>
+            </Alert>
           )}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={create.isPending}
-            >
-              انصراف
-            </Button>
-            <Button type="button" onClick={onSubmit} disabled={create.isPending || !date}>
-              {create.isPending ? "در حال ذخیره…" : "ذخیره"}
-            </Button>
-          </DialogFooter>
         </div>
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={create.isPending}
+          >
+            انصراف
+          </Button>
+          <Button
+            type="button"
+            variant="brand"
+            onClick={onSubmit}
+            loading={create.isPending}
+            disabled={!date}
+          >
+            ذخیره
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

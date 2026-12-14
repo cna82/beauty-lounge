@@ -23,15 +23,15 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-destructive/30 bg-destructive/5 px-6 py-14 text-center",
+        "relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-destructive/20 bg-destructive/[0.045] px-6 py-14 text-center",
         className,
       )}
     >
-      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/15">
         <Icon className="size-6" aria-hidden="true" />
       </div>
-      <h3 className="text-heading">{title}</h3>
-      <p className="mt-1 max-w-md text-body text-muted-foreground">{description}</p>
+      <h3 className="mt-4 text-heading">{title}</h3>
+      <p className="mt-1.5 max-w-md text-caption text-muted-foreground">{description}</p>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );

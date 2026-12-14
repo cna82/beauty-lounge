@@ -49,3 +49,26 @@ export function getApiErrorStatus(error: unknown): number | undefined {
 
   return undefined;
 }
+
+/** Extract Laravel 422 field errors (dot-notation keys → messages). */
+export function getApiErrorFields(error: unknown): Record<string, string[]> {
+  if (error instanceof AxiosError) {
+    const data = error.response?.data as ApiErrorBody | undefined;
+
+    return data?.errors ?? {};
+  }
+
+  return {};
+}
+
+/** Seconds until a 429 retry, from the Retry-After header (fallback 60). */
+export function getRetryAfterSeconds(error: unknown): number {
+  if (error instanceof AxiosError) {
+    const header = error.response?.headers?.["retry-after"];
+    const seconds = Number(header);
+
+    if (Number.isFinite(seconds) && seconds > 0) return Math.ceil(seconds);
+  }
+
+  return 60;
+}

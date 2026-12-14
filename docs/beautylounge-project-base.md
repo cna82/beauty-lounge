@@ -412,3 +412,24 @@ app/Modules/
 2. **پنل مدیریت**
 
 سپس بخش‌به‌بخش بقیهٔ ماژول‌ها.
+
+---
+
+## 24. الحاقیهٔ پنل مدیریت (Personnel / Notification / Reports)
+
+- ماژول جدید **Personnel** (`app/Modules/Personnel`): جدول‌های `personnel`، `personnel_phones`،
+  `guarantors`، `guarantor_phones`. نوع پرسنل با enum (`secretary|operator|doctor|facial|slimming`).
+  حقوق و مزایا به تومان (عدد صحیح)؛ **جمع کل همیشه سمت سرور بازمحاسبه می‌شود**
+  (`SalaryCalculator`). حذف به‌صورت soft delete.
+- ماژول جدید **Notification** (`app/Modules/Notification`): جدول `notifications` (کانال database) با
+  ستون یکتای `dedupe_key`. دستور زمان‌بندی‌شدهٔ `notifications:contract-expiry` روزانه اجرا می‌شود و
+  برای هر قرارداد، `config('beautylounge.contract_expiry_notice_days')` (پیش‌فرض ۲۰) روز پیش از پایان،
+  اعلان می‌سازد؛ با تغییر تاریخ پایان، چرخه از نو شروع می‌شود.
+- ماژول **System** (فایل): جدول `secure_files`؛ آپلود روی دیسک خصوصی، حذف EXIF با بازکدگذاری GD،
+  بررسی MIME واقعی و حداکثر ۵ مگابایت. سرو کردن فقط با **لینک امضاشدهٔ موقت**
+  (`files.preview` / `files.download`).
+- **گزارش‌ها**: افزودن `admin/reports/customers` (صفحه‌بندی‌شده + خروجی CSV/XLSX) و فیلتر لاین/خدمت و
+  «مشتریان جدید» در `admin/reports/experts`.
+- نرخ محدودیت نام‌دار (`login`/`uploads`/`api`) در `config/beautylounge.php` و `AppServiceProvider`.
+- تست‌های جدید PHPUnit: `PersonnelTest`، `SecureFileTest`، `ContractExpiryNotificationTest`،
+  `NotificationApiTest`، `ReportCustomersTest`، `LoginRateLimitTest`، و `Unit/SalaryCalculatorTest`.

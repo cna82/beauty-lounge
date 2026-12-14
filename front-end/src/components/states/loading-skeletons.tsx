@@ -10,26 +10,27 @@ export function PageSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-6", className)} aria-busy="true">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-64" />
+    <div className={cn("space-y-5", className)} aria-busy="true">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-2.5">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-7 w-44" />
+          <Skeleton className="h-4 w-72" />
         </div>
-        <Skeleton className="h-9 w-28" />
+        <Skeleton className="h-9 w-32 rounded-lg" />
       </div>
 
       {withStats ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-24 rounded-xl" />
+            <Skeleton key={index} className="h-32 rounded-xl" />
           ))}
         </div>
       ) : null}
 
-      <div className="space-y-3">
-        <Skeleton className="h-10 w-full rounded-lg" />
-        <Skeleton className="h-72 w-full rounded-xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-9 w-full max-w-md rounded-lg" />
+        <Skeleton className="h-80 w-full rounded-xl" />
       </div>
 
       <span className="sr-only">در حال بارگذاری…</span>
@@ -38,14 +39,14 @@ export function PageSkeleton({
 }
 
 /** Skeleton rows used inside tables while data loads. */
-export function TableRowsSkeleton({ rows = 5, columns = 5 }: { rows?: number; columns?: number }) {
+export function TableRowsSkeleton({ rows = 6, columns = 5 }: { rows?: number; columns?: number }) {
   return (
     <>
       {Array.from({ length: rows }).map((_, rowIndex) => (
-        <tr key={rowIndex} className="border-b border-border/60 last:border-0">
+        <tr key={rowIndex}>
           {Array.from({ length: columns }).map((_, columnIndex) => (
-            <td key={columnIndex} className="px-3 py-3">
-              <Skeleton className="h-4 w-full max-w-32" />
+            <td key={columnIndex} className="border-b border-border/60 px-3 py-3.5">
+              <Skeleton className={cn("h-4", columnIndex === 0 ? "w-28" : "w-full max-w-24")} />
             </td>
           ))}
         </tr>

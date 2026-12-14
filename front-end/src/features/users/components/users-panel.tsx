@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NativeSelect } from "@/components/native-select";
-import { ListToolbar } from "@/components/list/list-toolbar";
 import { SearchInput } from "@/components/list/search-input";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
@@ -38,12 +38,17 @@ export function UsersPanel() {
     {
       key: "name",
       header: "نام",
-      render: (row) => <span className="font-medium">{row.name ?? "-"}</span>,
+      cardRole: "title",
+      render: (row) => <span className="font-medium">{row.name ?? "—"}</span>,
     },
     {
       key: "phone",
       header: "شماره موبایل",
-      render: (row) => <span dir="ltr">{row.phone}</span>,
+      render: (row) => (
+        <bdi dir="ltr" className="tabular">
+          {row.phone}
+        </bdi>
+      ),
     },
     {
       key: "roles",
@@ -51,7 +56,7 @@ export function UsersPanel() {
       render: (row) => (
         <div className="flex flex-wrap gap-1">
           {row.roles.map((item) => (
-            <Badge key={item} variant={item === "admin" ? "default" : "secondary"}>
+            <Badge key={item} variant={item === "admin" ? "default" : "muted"}>
               {roleLabel(item)}
             </Badge>
           ))}
@@ -61,11 +66,12 @@ export function UsersPanel() {
     {
       key: "created_at",
       header: "تاریخ عضویت",
+      hideOnTablet: true,
       render: (row) =>
         row.created_at ? (
           <span className="text-muted-foreground">{formatJalaliDate(row.created_at)}</span>
         ) : (
-          "-"
+          "—"
         ),
     },
     {
@@ -73,76 +79,103 @@ export function UsersPanel() {
       header: "",
       className: "w-24",
       render: (row) => (
-        <div className="flex items-center gap-1">
-          <Link
-            href={`/admin/users/${row.id}/edit`}
-            aria-label="ویرایش"
-            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-          >
-            <Pencil className="size-4" />
-          </Link>
-          <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
-            <Trash2 className="size-4 text-destructive" />
-          </Button>
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Link
+                  href={`/admin/users/${row.id}/edit`}
+                  aria-label="ویرایش کاربر"
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                />
+              }
+            >
+              <Pencil className="size-4" />
+            </TooltipTrigger>
+            <TooltipContent>ویرایش</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="حذف کاربر"
+                  onClick={() => setDeleting(row)}
+                />
+              }
+            >
+              <Trash2 className="size-4 text-destructive" />
+            </TooltipTrigger>
+            <TooltipContent>حذف</TooltipContent>
+          </Tooltip>
         </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="کاربران" description="مدیریت مدیران، کارشناسان و مشتریان" />
-
-      <div className="space-y-4">
-        <ListToolbar>
-          <SearchInput
-            value={search}
-            onValueChange={(value) => {
-              setSearch(value);
-              setPage(1);
-            }}
-            placeholder="جستجوی نام یا شماره موبایل…"
-          />
-          <NativeSelect
-            value={role}
-            onChange={(event) => {
-              setRole(event.target.value);
-              setPage(1);
-            }}
-            className="w-44"
-          >
-            <option value="">همهٔ نقش‌ها</option>
-            {(roles ?? []).map((item) => (
-              <option key={item} value={item}>
-                {roleLabel(item)}
-              </option>
-            ))}
-          </NativeSelect>
-          <Link href="/admin/users/new" className={buttonVariants()}>
+    <div className="space-y-5">
+      <PageHeader
+        breadcrumbs={[{ label: "پنل مدیریت", href: "/admin" }, { label: "کاربران" }]}
+        title="کاربران"
+        description="مدیریت مدیران، کارشناسان و مشتریان"
+        actions={
+          <Link href="/admin/users/new" className={buttonVariants({ variant: "brand" })}>
             <Plus className="size-4" />
             افزودن کاربر
           </Link>
-        </ListToolbar>
+        }
+      />
 
-        <DataTable
-          columns={columns}
-          rows={data?.data ?? []}
-          loading={isLoading}
-          error={isError}
-          onRetry={() => refetch()}
-          rowKey={(row) => row.id}
-          emptyMessage="کاربری یافت نشد."
+      <DataTable
+        densityToggle
+        title="فهرست کاربران"
+        toolbar={
+          <>
+            <SearchInput
+              value={search}
+              onValueChange={(value) => {
+                setSearch(value);
+                setPage(1);
+              }}
+              placeholder="جستجوی نام یا شماره موبایل…"
+            />
+            <NativeSelect
+              aria-label="فیلتر نقش"
+              className="w-44"
+              value={role}
+              onChange={(event) => {
+                setRole(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">همهٔ نقش‌ها</option>
+              {(roles ?? []).map((item) => (
+                <option key={item} value={item}>
+                  {roleLabel(item)}
+                </option>
+              ))}
+            </NativeSelect>
+          </>
+        }
+        columns={columns}
+        rows={data?.data ?? []}
+        loading={isLoading}
+        error={isError}
+        onRetry={() => refetch()}
+        rowKey={(row) => row.id}
+        emptyMessage="کاربری یافت نشد."
+      />
+
+      {data ? (
+        <Pagination
+          currentPage={data.meta.current_page}
+          lastPage={data.meta.last_page}
+          total={data.meta.total}
+          onPageChange={setPage}
         />
-
-        {data ? (
-          <Pagination
-            currentPage={data.meta.current_page}
-            lastPage={data.meta.last_page}
-            total={data.meta.total}
-            onPageChange={setPage}
-          />
-        ) : null}
-      </div>
+      ) : null}
 
       <ConfirmDialog
         open={Boolean(deleting)}
@@ -150,7 +183,7 @@ export function UsersPanel() {
           if (!open) setDeleting(null);
         }}
         title="حذف کاربر"
-        description={`آیا از حذف «${deleting?.name ?? deleting?.phone ?? ""}» مطمئن هستید؟`}
+        description={`آیا از حذف «${deleting?.name ?? deleting?.phone ?? ""}» مطمئن هستید؟ این عمل بازگشت‌پذیر نیست.`}
         confirmLabel="حذف"
         loading={remove.isPending}
         onConfirm={() => {

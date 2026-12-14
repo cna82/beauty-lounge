@@ -5,8 +5,16 @@ import { CustomerForm } from "./customer-form";
 
 export function NewCustomerView() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="افزودن مشتری" description="ثبت پروندهٔ مشتری جدید" />
+    <div className="space-y-5">
+      <PageHeader
+        breadcrumbs={[
+          { label: "پنل مدیریت", href: "/admin" },
+          { label: "مشتریان", href: "/admin/customers" },
+          { label: "افزودن" },
+        ]}
+        title="افزودن مشتری"
+        description="پروندهٔ مشتری جدید را با اطلاعات هویتی و راه‌های تماس ثبت کنید."
+      />
       <CustomerForm />
     </div>
   );

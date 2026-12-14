@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Layers, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { LinesSection } from "@/features/services/components/lines-section";
 import { ServicesSection } from "@/features/services/components/services-section";
 
@@ -10,25 +11,23 @@ export function ServicesPanel() {
   const [tab, setTab] = useState<"services" | "lines">("services");
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="سرویس‌ها" description="مدیریت لاین‌ها، سرویس‌ها، مدت و قیمت" />
-
-      <div className="inline-flex gap-1 rounded-lg bg-muted p-1">
-        <Button
-          variant={tab === "services" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => setTab("services")}
-        >
-          سرویس‌ها
-        </Button>
-        <Button
-          variant={tab === "lines" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => setTab("lines")}
-        >
-          لاین‌ها
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        breadcrumbs={[{ label: "پنل مدیریت", href: "/admin" }, { label: "سرویس‌ها" }]}
+        title="سرویس‌ها"
+        description="مدیریت لاین‌ها، سرویس‌ها، مدت و قیمت"
+        actions={
+          <SegmentedControl
+            ariaLabel="انتخاب بخش سرویس‌ها"
+            value={tab}
+            onValueChange={setTab}
+            options={[
+              { value: "services", label: "سرویس‌ها", icon: Sparkles },
+              { value: "lines", label: "لاین‌ها", icon: Layers },
+            ]}
+          />
+        }
+      />
 
       {tab === "services" ? <ServicesSection /> : <LinesSection />}
     </div>

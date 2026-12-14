@@ -3,13 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Layers, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { FormActions, FormField, FormSection } from "@/components/form/form-layout";
 import { useCreateServiceLine, useUpdateServiceLine } from "../hooks";
 import { serviceLineSchema, type ServiceLineFormValues } from "../schema";
 import type { ServiceLine } from "../types";
@@ -32,6 +30,7 @@ export function LineForm({ line }: { line?: ServiceLine | null }) {
 
   const isActive = useWatch({ control: form.control, name: "is_active" });
   const submitting = create.isPending || update.isPending;
+  const errors = form.formState.errors;
 
   function onSubmit(values: ServiceLineFormValues) {
     const payload = {
@@ -50,54 +49,44 @@ export function LineForm({ line }: { line?: ServiceLine | null }) {
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="l-name">نام لاین</Label>
-            <Input id="l-name" {...form.register("name")} />
-            {form.formState.errors.name ? (
-              <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
-            ) : null}
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <FormSection title="مشخصات لاین" description="نام، توضیحات و ترتیب نمایش" icon={Layers}>
+        <FormField label="نام لاین" htmlFor="l-name" required error={errors.name?.message} full>
+          <Input id="l-name" {...form.register("name")} />
+        </FormField>
+        <FormField label="توضیحات" htmlFor="l-description" full>
+          <Textarea id="l-description" rows={3} {...form.register("description")} />
+        </FormField>
+        <FormField label="ترتیب نمایش" htmlFor="l-sort">
+          <div className="relative">
+            <Tag
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              id="l-sort"
+              type="number"
+              className="ps-9"
+              {...form.register("sort_order", { valueAsNumber: true })}
+            />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="l-description">توضیحات</Label>
-            <Textarea id="l-description" rows={3} {...form.register("description")} />
+        </FormField>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 bg-surface-2/40 px-3.5 py-3">
+          <div>
+            <p className="text-caption font-medium">فعال باشد</p>
+            <p className="text-[0.75rem] text-muted-foreground">
+              لاین غیرفعال در لیست‌ها کم‌رنگ می‌شود.
+            </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="l-sort">ترتیب نمایش</Label>
-              <Input
-                id="l-sort"
-                type="number"
-                {...form.register("sort_order", { valueAsNumber: true })}
-              />
-            </div>
-            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <Label htmlFor="l-active">فعال</Label>
-              <Switch
-                id="l-active"
-                checked={isActive}
-                onCheckedChange={(checked: boolean) => form.setValue("is_active", checked)}
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/admin/services")}
-              disabled={submitting}
-            >
-              انصراف
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              <Save className="size-4" />
-              {submitting ? "در حال ذخیره…" : "ذخیره"}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+          <Switch
+            checked={isActive}
+            aria-label="فعال"
+            onCheckedChange={(checked: boolean) => form.setValue("is_active", checked)}
+          />
+        </div>
+      </FormSection>
+
+      <FormActions onCancel={() => router.push("/admin/services")} submitting={submitting} />
+    </form>
   );
 }

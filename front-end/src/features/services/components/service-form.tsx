@@ -3,14 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Clock, Coins, Sparkles, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { FormActions, FormField, FormSection } from "@/components/form/form-layout";
 import { useCreateService, useServiceLines, useUpdateService } from "../hooks";
 import { serviceSchema, type ServiceFormValues } from "../schema";
 import type { Service } from "../types";
@@ -37,6 +35,7 @@ export function ServiceForm({ service }: { service?: Service | null }) {
 
   const isActive = useWatch({ control: form.control, name: "is_active" });
   const submitting = create.isPending || update.isPending;
+  const errors = form.formState.errors;
 
   function onSubmit(values: ServiceFormValues) {
     const payload = {
@@ -58,101 +57,91 @@ export function ServiceForm({ service }: { service?: Service | null }) {
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="s-line">لاین</Label>
-              <NativeSelect
-                id="s-line"
-                {...form.register("service_line_id", { valueAsNumber: true })}
-              >
-                {(lines ?? []).map((line) => (
-                  <option key={line.id} value={line.id}>
-                    {line.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              {form.formState.errors.service_line_id ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.service_line_id.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="s-name">نام سرویس</Label>
-              <Input id="s-name" {...form.register("name")} />
-              {form.formState.errors.name ? (
-                <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="s-duration">مدت (دقیقه)</Label>
-              <Input
-                id="s-duration"
-                type="number"
-                {...form.register("duration_minutes", { valueAsNumber: true })}
-              />
-              {form.formState.errors.duration_minutes ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.duration_minutes.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="s-price">قیمت (تومان)</Label>
-              <Input
-                id="s-price"
-                type="number"
-                {...form.register("price", { valueAsNumber: true })}
-              />
-              {form.formState.errors.price ? (
-                <p className="text-xs text-destructive">{form.formState.errors.price.message}</p>
-              ) : null}
-            </div>
-          </div>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <FormSection title="مشخصات سرویس" description="نام، لاین و توضیحات" icon={Sparkles}>
+        <FormField label="لاین" required error={errors.service_line_id?.message}>
+          <NativeSelect
+            aria-label="لاین"
+            {...form.register("service_line_id", { valueAsNumber: true })}
+          >
+            {(lines ?? []).map((line) => (
+              <option key={line.id} value={line.id}>
+                {line.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField label="نام سرویس" htmlFor="s-name" required error={errors.name?.message}>
+          <Input id="s-name" {...form.register("name")} />
+        </FormField>
+        <FormField label="توضیحات" htmlFor="s-description" full>
+          <Textarea id="s-description" rows={3} {...form.register("description")} />
+        </FormField>
+      </FormSection>
 
-          <div className="space-y-2">
-            <Label htmlFor="s-description">توضیحات</Label>
-            <Textarea id="s-description" rows={3} {...form.register("description")} />
+      <FormSection title="مدت و قیمت" description="زمان لازم و مبلغ سرویس" icon={Coins}>
+        <FormField
+          label="مدت (دقیقه)"
+          htmlFor="s-duration"
+          required
+          error={errors.duration_minutes?.message}
+        >
+          <div className="relative">
+            <Clock
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              id="s-duration"
+              type="number"
+              className="ps-9"
+              {...form.register("duration_minutes", { valueAsNumber: true })}
+            />
           </div>
+        </FormField>
+        <FormField label="قیمت (تومان)" htmlFor="s-price" required error={errors.price?.message}>
+          <Input
+            id="s-price"
+            type="number"
+            dir="ltr"
+            className="text-start"
+            {...form.register("price", { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField
+          label="ترتیب نمایش"
+          htmlFor="s-sort"
+          hint="عدد کوچک‌تر بالاتر نمایش داده می‌شود."
+        >
+          <div className="relative">
+            <Tag
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              id="s-sort"
+              type="number"
+              className="ps-9"
+              {...form.register("sort_order", { valueAsNumber: true })}
+            />
+          </div>
+        </FormField>
+        <div className="flex items-center justify-between rounded-lg border border-border/70 bg-surface-2/40 px-3.5 py-3">
+          <div>
+            <p className="text-caption font-medium">فعال باشد</p>
+            <p className="text-[0.75rem] text-muted-foreground">
+              سرویس‌های غیرفعال در نوبت‌دهی نمایش داده نمی‌شوند.
+            </p>
+          </div>
+          <Switch
+            checked={isActive}
+            aria-label="فعال"
+            onCheckedChange={(checked: boolean) => form.setValue("is_active", checked)}
+          />
+        </div>
+      </FormSection>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="s-sort">ترتیب نمایش</Label>
-              <Input
-                id="s-sort"
-                type="number"
-                {...form.register("sort_order", { valueAsNumber: true })}
-              />
-            </div>
-            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <Label htmlFor="s-active">فعال</Label>
-              <Switch
-                id="s-active"
-                checked={isActive}
-                onCheckedChange={(checked: boolean) => form.setValue("is_active", checked)}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/admin/services")}
-              disabled={submitting}
-            >
-              انصراف
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              <Save className="size-4" />
-              {submitting ? "در حال ذخیره…" : "ذخیره"}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <FormActions onCancel={() => router.push("/admin/services")} submitting={submitting} />
+    </form>
   );
 }

@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { Rows2, Rows3 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -24,6 +27,8 @@ export type Column<T> = {
    * are rendered in the card footer.
    */
   cardRole?: "title" | "detail" | "hidden";
+  /** Hide this column on narrow desktop widths (kept in the mobile card). */
+  hideOnTablet?: boolean;
 };
 
 function resolveCardLayout<T>(columns: Column<T>[]) {
@@ -45,6 +50,8 @@ function resolveCardLayout<T>(columns: Column<T>[]) {
 /**
  * Presentation table with three states (loading, empty, error) and a dedicated
  * mobile card layout so small screens are not a squeezed desktop table.
+ * The header stays visible while scrolling and the row actions appear on hover
+ * (but remain reachable by keyboard).
  */
 export function DataTable<T>({
   columns,
@@ -55,6 +62,12 @@ export function DataTable<T>({
   emptyMessage = "موردی یافت نشد.",
   rowKey,
   className,
+  title,
+  toolbar,
+  density: densityProp = "comfortable",
+  onRowClick,
+  stickyHeader = true,
+  densityToggle = false,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -64,16 +77,29 @@ export function DataTable<T>({
   emptyMessage?: string;
   rowKey: (row: T, index: number) => React.Key;
   className?: string;
+  /** Optional card title rendered in the table's header strip. */
+  title?: React.ReactNode;
+  /** Optional actions rendered at the end of the header strip. */
+  toolbar?: React.ReactNode;
+  density?: "comfortable" | "compact";
+  onRowClick?: (row: T) => void;
+  stickyHeader?: boolean;
+  /** Shows the row-density toggle in the header strip. */
+  densityToggle?: boolean;
 }) {
-  const { title, details, actions } = resolveCardLayout(columns);
+  const { title: cardTitle, details, actions } = resolveCardLayout(columns);
   const showEmpty = !loading && !error && rows.length === 0;
   const showRows = !loading && !error && rows.length > 0;
+  const [densityState, setDensityState] = React.useState<"comfortable" | "compact">(densityProp);
+  const compact = densityState === "compact";
+  const showHeaderStrip = Boolean(title || toolbar || densityToggle);
 
   if (error) {
     return (
       <ErrorState
         className={className}
-        description="دریافت اطلاعات ناموفق بود."
+        title="بارگذاری ناموفق"
+        description="دریافت اطلاعات با مشکل مواجه شد."
         action={
           onRetry ? (
             <Button variant="outline" size="sm" onClick={onRetry}>
@@ -86,19 +112,47 @@ export function DataTable<T>({
   }
 
   return (
-    <>
+    <div className={cn("space-y-3", className)}>
+      {showHeaderStrip ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {title ? (
+            <h2 className="shrink-0 text-subheading font-semibold tracking-tight">{title}</h2>
+          ) : null}
+          <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+            {toolbar}
+            {densityToggle ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="hidden text-muted-foreground sm:inline-flex"
+                aria-label={compact ? "نمایش راحت‌تر ردیف‌ها" : "نمایش فشرده‌تر ردیف‌ها"}
+                onClick={() => setDensityState(compact ? "comfortable" : "compact")}
+              >
+                {compact ? <Rows3 className="size-4" /> : <Rows2 className="size-4" />}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {/* Desktop / tablet: full table */}
-      <div
-        className={cn(
-          "hidden overflow-hidden rounded-xl border border-border bg-card shadow-soft sm:block",
-          className,
-        )}
-      >
-        <Table>
+      <div className="hidden overflow-hidden rounded-xl bg-card shadow-soft ring-1 ring-foreground/[0.07] sm:block dark:ring-foreground/10">
+        <Table
+          containerClassName={
+            stickyHeader ? "max-h-[min(72svh,46rem)] overflow-y-auto overscroll-contain" : undefined
+          }
+        >
           <TableHeader>
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               {columns.map((column) => (
-                <TableHead key={column.key} className={column.className}>
+                <TableHead
+                  key={column.key}
+                  className={cn(
+                    column.className,
+                    hideOnTabletClass(column),
+                    stickyHeader && "sticky top-0 z-[1]",
+                  )}
+                >
                   {column.header}
                 </TableHead>
               ))}
@@ -108,10 +162,10 @@ export function DataTable<T>({
             {loading ? <TableRowsSkeleton columns={columns.length} /> : null}
 
             {showEmpty ? (
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={columns.length}
-                  className="py-10 text-center text-muted-foreground"
+                  className="py-14 text-center text-muted-foreground"
                 >
                   {emptyMessage}
                 </TableCell>
@@ -120,9 +174,26 @@ export function DataTable<T>({
 
             {showRows
               ? rows.map((row, index) => (
-                  <TableRow key={rowKey(row, index)}>
+                  <TableRow
+                    key={rowKey(row, index)}
+                    onClick={onRowClick ? () => onRowClick(row) : undefined}
+                    className={cn(
+                      "group/row",
+                      onRowClick && "cursor-pointer",
+                      "[&:last-child>td]:border-b-0",
+                    )}
+                  >
                     {columns.map((column) => (
-                      <TableCell key={column.key} className={column.className}>
+                      <TableCell
+                        key={column.key}
+                        className={cn(
+                          column.className,
+                          hideOnTabletClass(column),
+                          compact ? "py-2" : "py-3.5",
+                          column.header === "" &&
+                            "opacity-70 transition-opacity duration-150 group-focus-within/row:opacity-100 group-hover/row:opacity-100",
+                        )}
+                      >
                         {column.render(row)}
                       </TableCell>
                     ))}
@@ -134,15 +205,15 @@ export function DataTable<T>({
       </div>
 
       {/* Mobile: stacked cards */}
-      <div className={cn("space-y-3 sm:hidden", className)}>
+      <div className="space-y-3 sm:hidden">
         {loading
           ? Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-28 rounded-xl" />
+              <Skeleton key={index} className="h-32 rounded-xl" />
             ))
           : null}
 
         {showEmpty ? (
-          <div className="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center text-caption text-muted-foreground">
             {emptyMessage}
           </div>
         ) : null}
@@ -151,16 +222,18 @@ export function DataTable<T>({
           ? rows.map((row, index) => (
               <div
                 key={rowKey(row, index)}
-                className="rounded-xl border border-border bg-card p-4 shadow-soft"
+                className="rounded-xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.07] dark:ring-foreground/10"
               >
-                {title ? <div className="font-medium">{title.render(row)}</div> : null}
+                {cardTitle ? (
+                  <div className="font-medium tracking-tight">{cardTitle.render(row)}</div>
+                ) : null}
 
                 {details.length ? (
                   <dl className="mt-3 space-y-2">
                     {details.map((column) => (
                       <div
                         key={column.key}
-                        className="flex items-center justify-between gap-3 text-sm"
+                        className="flex items-center justify-between gap-3 text-caption"
                       >
                         <dt className="shrink-0 text-muted-foreground">{column.header}</dt>
                         <dd className="text-end">{column.render(row)}</dd>
@@ -180,6 +253,10 @@ export function DataTable<T>({
             ))
           : null}
       </div>
-    </>
+    </div>
   );
+}
+
+function hideOnTabletClass<T>(column: Column<T>) {
+  return column.hideOnTablet ? "hidden lg:table-cell" : undefined;
 }

@@ -12,10 +12,8 @@ export function buildDays(hours: WorkingHour[]): DaySchedule[] {
         start_time: toHm(h.start_time),
         end_time: toHm(h.end_time),
         shift_type: h.shift_type ?? "full_time",
-        breaks: (h.breaks ?? []).map((b) => ({
-          start_time: toHm(b.start_time),
-          end_time: toHm(b.end_time),
-        })),
+        // Breaks are no longer used in the UI; drop them on the next save.
+        breaks: [],
       })),
     };
   });

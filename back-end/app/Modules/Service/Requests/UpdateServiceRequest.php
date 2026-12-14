@@ -3,6 +3,7 @@
 namespace App\Modules\Service\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateServiceRequest extends FormRequest
 {
@@ -19,6 +20,14 @@ class UpdateServiceRequest extends FormRequest
         return [
             'service_line_id' => ['sometimes', 'required', 'integer', 'exists:service_lines,id'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'slug' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:120',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                Rule::unique('services', 'slug')->ignore($this->route('service')),
+            ],
             'description' => ['nullable', 'string', 'max:2000'],
             'duration_minutes' => ['sometimes', 'required', 'integer', 'min:5', 'max:1440'],
             'price' => ['sometimes', 'required', 'integer', 'min:0'],

@@ -1,10 +1,13 @@
-import { Search } from "lucide-react";
+"use client";
+
+import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 
 /**
- * Standard search field: leading search icon + clear affordance, RTL-aware
- * (icon on the inline-end side). Controlled through `onValueChange`.
+ * Standard search field: leading search icon (inline-start) and a clear
+ * affordance. RTL-aware through logical properties. Controlled via
+ * `onValueChange`.
  */
 export function SearchInput({
   value,
@@ -21,9 +24,9 @@ export function SearchInput({
   wrapperClassName?: string;
 } & Omit<React.ComponentProps<"input">, "value" | "onChange" | "type">) {
   return (
-    <div className={cn("relative min-w-56 flex-1", wrapperClassName)}>
+    <div className={cn("group/search relative min-w-56 flex-1", wrapperClassName)}>
       <Search
-        className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted-foreground"
+        className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground transition-colors group-focus-within/search:text-primary"
         aria-hidden="true"
       />
       <Input
@@ -31,9 +34,19 @@ export function SearchInput({
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         placeholder={placeholder}
-        className={cn("pe-9", className)}
+        className={cn("ps-9 pe-9 [&::-webkit-search-cancel-button]:hidden", className)}
         {...props}
       />
+      {value ? (
+        <button
+          type="button"
+          aria-label="پاک کردن جستجو"
+          onClick={() => onValueChange("")}
+          className="absolute inset-y-0 end-2 my-auto flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <X className="size-3.5" aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -19,6 +19,7 @@ class StoreServiceRequest extends FormRequest
         return [
             'service_line_id' => ['required', 'integer', 'exists:service_lines,id'],
             'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'unique:services,slug'],
             'description' => ['nullable', 'string', 'max:2000'],
             'duration_minutes' => ['required', 'integer', 'min:5', 'max:1440'],
             'price' => ['required', 'integer', 'min:0'],

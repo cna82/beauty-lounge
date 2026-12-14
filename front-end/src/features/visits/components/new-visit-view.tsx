@@ -5,8 +5,16 @@ import { VisitForm } from "./visit-form";
 
 export function NewVisitView() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="ثبت خدمت" description="ثبت خدمت انجام‌شده برای مشتری" />
+    <div className="space-y-5">
+      <PageHeader
+        breadcrumbs={[
+          { label: "پنل مدیریت", href: "/admin" },
+          { label: "خدمات انجام‌شده", href: "/admin/visits" },
+          { label: "ثبت خدمت" },
+        ]}
+        title="ثبت خدمت"
+        description="خدمت انجام‌شده را برای مشتری ثبت کنید."
+      />
       <VisitForm />
     </div>
   );

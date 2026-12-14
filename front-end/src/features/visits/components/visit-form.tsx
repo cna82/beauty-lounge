@@ -3,15 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CalendarDays, Clock, Coins, Receipt, UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
 import { TimeField } from "@/components/time-field";
+import { FormActions, FormField, FormSection } from "@/components/form/form-layout";
 import { useCustomers } from "@/features/customers/hooks";
 import { useServices } from "@/features/services/hooks";
 import { formatToman } from "@/lib/format";
@@ -57,10 +56,13 @@ export function VisitForm({ visit }: { visit?: Visit | null }) {
   });
 
   const serviceId = useWatch({ control: form.control, name: "service_id" });
+  const customerId = useWatch({ control: form.control, name: "customer_id" });
   const dateValue = useWatch({ control: form.control, name: "date" });
   const timeValue = useWatch({ control: form.control, name: "time" });
   const selectedService = (services?.data ?? []).find((item) => item.id === Number(serviceId));
+  const selectedCustomer = (customers?.data ?? []).find((item) => item.id === Number(customerId));
   const submitting = create.isPending || update.isPending;
+  const errors = form.formState.errors;
 
   function onSubmit(values: VisitFormValues) {
     const payload = {
@@ -80,116 +82,121 @@ export function VisitForm({ visit }: { visit?: Visit | null }) {
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="v-customer">مشتری</Label>
-              <NativeSelect
-                id="v-customer"
-                {...form.register("customer_id", { valueAsNumber: true })}
-              >
-                <option value={0}>— انتخاب مشتری —</option>
-                {(customers?.data ?? []).map((customer) => (
-                  <option key={customer.id} value={customer.id}>
-                    {customer.file_number} — {customer.full_name}
-                  </option>
-                ))}
-              </NativeSelect>
-              {form.formState.errors.customer_id ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.customer_id.message}
-                </p>
-              ) : null}
-            </div>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <FormSection
+        title="مشتری و خدمت"
+        description="انتخاب پروندهٔ مشتری و سرویس انجام‌شده"
+        icon={UserRound}
+      >
+        <FormField label="مشتری" required error={errors.customer_id?.message}>
+          <NativeSelect
+            aria-label="مشتری"
+            {...form.register("customer_id", { valueAsNumber: true })}
+          >
+            <option value={0}>— انتخاب مشتری —</option>
+            {(customers?.data ?? []).map((customer) => (
+              <option key={customer.id} value={customer.id}>
+                {customer.file_number} — {customer.full_name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
 
-            <div className="space-y-2">
-              <Label htmlFor="v-service">خدمت</Label>
-              <NativeSelect
-                id="v-service"
-                {...form.register("service_id", { valueAsNumber: true })}
-              >
-                <option value={0}>— انتخاب خدمت —</option>
-                {(services?.data ?? []).map((service) => (
-                  <option key={service.id} value={service.id}>
-                    {service.name} ({service.service_line?.name ?? "-"})
-                  </option>
-                ))}
-              </NativeSelect>
-              {selectedService ? (
-                <p className="text-xs text-muted-foreground">
-                  قیمت پیش‌فرض: {formatToman(selectedService.price)}
-                </p>
-              ) : null}
-              {form.formState.errors.service_id ? (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.service_id.message}
-                </p>
-              ) : null}
-            </div>
+        <FormField
+          label="خدمت"
+          required
+          error={errors.service_id?.message}
+          hint={selectedService ? `قیمت پیش‌فرض: ${formatToman(selectedService.price)}` : undefined}
+        >
+          <NativeSelect aria-label="خدمت" {...form.register("service_id", { valueAsNumber: true })}>
+            <option value={0}>— انتخاب خدمت —</option>
+            {(services?.data ?? []).map((service) => (
+              <option key={service.id} value={service.id}>
+                {service.name} ({service.service_line?.name ?? "-"})
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
 
-            <div className="space-y-2">
-              <Label htmlFor="v-expert">کارشناس (اختیاری)</Label>
-              <NativeSelect id="v-expert" {...form.register("expert_id", { valueAsNumber: true })}>
-                <option value={0}>— بدون کارشناس —</option>
-                {(experts ?? []).map((expert) => (
-                  <option key={expert.id} value={expert.id}>
-                    {expert.name ?? expert.phone}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
+        <FormField label="کارشناس (اختیاری)">
+          <NativeSelect
+            aria-label="کارشناس"
+            {...form.register("expert_id", { valueAsNumber: true })}
+          >
+            <option value={0}>— بدون کارشناس —</option>
+            {(experts ?? []).map((expert) => (
+              <option key={expert.id} value={expert.id}>
+                {expert.name ?? expert.phone}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
 
-            <div className="space-y-2">
-              <Label htmlFor="v-price">قیمت (تومان)</Label>
-              <Input
-                id="v-price"
-                type="number"
-                placeholder="خالی = قیمت خدمت"
-                {...form.register("price", { valueAsNumber: true })}
-              />
-              {form.formState.errors.price ? (
-                <p className="text-xs text-destructive">{form.formState.errors.price.message}</p>
-              ) : null}
-            </div>
-
-            <div className="space-y-2">
-              <Label>تاریخ انجام</Label>
-              <JalaliDatePicker
-                value={dateValue ?? ""}
-                onChange={(value) => form.setValue("date", value, { shouldValidate: true })}
-              />
-              {form.formState.errors.date ? (
-                <p className="text-xs text-destructive">{form.formState.errors.date.message}</p>
-              ) : null}
-            </div>
-
-            <div className="space-y-2">
-              <Label>ساعت انجام</Label>
-              <TimeField
-                value={timeValue ?? "12:00"}
-                onChange={(value) => form.setValue("time", value)}
-              />
-            </div>
+        <FormField label="قیمت (تومان)" error={errors.price?.message} hint="خالی بماند = قیمت خدمت">
+          <div className="relative">
+            <Coins
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              dir="ltr"
+              className="ps-9 text-start"
+              placeholder="خالی = قیمت خدمت"
+              {...form.register("price", { valueAsNumber: true })}
+            />
           </div>
+        </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="v-notes">یادداشت</Label>
-            <Textarea id="v-notes" rows={2} {...form.register("notes")} />
+        {selectedCustomer ? (
+          <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface-2/40 px-3 py-2.5 text-caption sm:col-span-2">
+            <Badge variant="default" className="tabular">
+              {selectedCustomer.file_number}
+            </Badge>
+            <span className="font-medium">{selectedCustomer.full_name}</span>
+            {selectedCustomer.phones[0]?.phone ? (
+              <bdi dir="ltr" className="ms-auto text-muted-foreground tabular">
+                {selectedCustomer.phones[0].phone}
+              </bdi>
+            ) : null}
           </div>
+        ) : null}
+      </FormSection>
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => router.push("/admin/visits")}>
-              انصراف
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              <Save className="size-4" />
-              {submitting ? "در حال ذخیره…" : "ذخیره"}
-            </Button>
+      <FormSection
+        title="زمان انجام"
+        description="تاریخ و ساعت دقیق انجام خدمت"
+        icon={CalendarDays}
+      >
+        <FormField label="تاریخ انجام" required error={errors.date?.message}>
+          <JalaliDatePicker
+            value={dateValue ?? ""}
+            onChange={(value) => form.setValue("date", value, { shouldValidate: true })}
+          />
+        </FormField>
+        <FormField label="ساعت انجام">
+          <div className="flex items-center gap-2">
+            <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <TimeField
+              value={timeValue ?? "12:00"}
+              onChange={(value) => form.setValue("time", value)}
+            />
           </div>
-        </form>
-      </CardContent>
-    </Card>
+        </FormField>
+        <FormField label="یادداشت" full>
+          <Textarea rows={3} {...form.register("notes")} />
+        </FormField>
+      </FormSection>
+
+      <FormActions
+        onCancel={() => router.push("/admin/visits")}
+        submitting={submitting}
+        extra={
+          <span className="flex items-center gap-1.5">
+            <Receipt className="size-3.5" aria-hidden="true" />
+            {isEdit ? "ویرایش خدمت ثبت‌شده" : "ثبت خدمت جدید"}
+          </span>
+        }
+      />
+    </form>
   );
 }

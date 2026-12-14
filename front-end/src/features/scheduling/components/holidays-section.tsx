@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
 import { formatJalaliDate } from "@/lib/format";
@@ -13,7 +14,7 @@ import type { Holiday, ScheduleKind } from "../types";
 import { HolidayFormDialog } from "./holiday-form-dialog";
 
 export function HolidaysSection({ kind }: { kind: ScheduleKind }) {
-  const { data, isLoading } = useHolidays(kind);
+  const { data, isLoading, isError, refetch } = useHolidays(kind);
   const remove = useDeleteHoliday(kind);
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -25,6 +26,7 @@ export function HolidaysSection({ kind }: { kind: ScheduleKind }) {
     {
       key: "date",
       header: "تاریخ",
+      cardRole: "title",
       render: (row) => <span className="font-medium">{formatJalaliDate(row.date)}</span>,
     },
     {
@@ -32,43 +34,61 @@ export function HolidaysSection({ kind }: { kind: ScheduleKind }) {
       header: "بازه",
       render: (row) =>
         row.is_full_day || !row.start_time ? (
-          <Badge variant="secondary">تمام‌روز</Badge>
+          <Badge variant="muted">تمام‌روز</Badge>
         ) : (
           <Badge variant="outline">
-            {toHm(row.start_time)} تا {toHm(row.end_time ?? "")}
+            <span className="tabular">
+              {toHm(row.start_time)} تا {toHm(row.end_time ?? "")}
+            </span>
           </Badge>
         ),
     },
     {
       key: "title",
       header: "عنوان",
-      render: (row) => <span className="text-muted-foreground">{row.title ?? "-"}</span>,
+      render: (row) => <span className="text-muted-foreground">{row.title ?? "—"}</span>,
     },
     {
       key: "actions",
       header: "",
       className: "w-16",
       render: (row) => (
-        <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
-          <Trash2 className="size-4 text-destructive" />
-        </Button>
+        <div className="flex items-center justify-end gap-0.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="حذف"
+                  onClick={() => setDeleting(row)}
+                />
+              }
+            >
+              <Trash2 className="size-4 text-destructive" />
+            </TooltipTrigger>
+            <TooltipContent>حذف</TooltipContent>
+          </Tooltip>
+        </div>
       ),
     },
   ];
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="size-4" />
-          {isBlocked ? "افزودن زمان مسدود" : "افزودن تعطیلی"}
-        </Button>
-      </div>
-
       <DataTable
+        title={isBlocked ? "زمان‌های مسدود" : "تعطیلات"}
+        toolbar={
+          <Button variant="brand" onClick={() => setDialogOpen(true)}>
+            <Plus className="size-4" />
+            {isBlocked ? "افزودن زمان مسدود" : "افزودن تعطیلی"}
+          </Button>
+        }
         columns={columns}
         rows={data ?? []}
         loading={isLoading}
+        error={isError}
+        onRetry={() => refetch()}
         rowKey={(row) => row.id}
         emptyMessage={isBlocked ? "زمان مسدودی ثبت نشده است." : "تعطیلی ثبت نشده است."}
       />

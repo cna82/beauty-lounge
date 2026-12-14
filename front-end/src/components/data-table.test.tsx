@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { DataTable, type Column } from "./data-table";
 
 type Row = { id: number; name: string; price: number };
@@ -34,5 +35,29 @@ describe("DataTable", () => {
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "تلاش دوباره" })).toBeInTheDocument();
+  });
+
+  it("renders a header strip with a title and toolbar", () => {
+    render(
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        title="فهرست مشتریان"
+        toolbar={<button>فیلترها</button>}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "فهرست مشتریان" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "فیلترها" })).toBeInTheDocument();
+  });
+
+  it("toggles row density when the density control is enabled", async () => {
+    render(<DataTable densityToggle columns={columns} rows={rows} rowKey={(row) => row.id} />);
+
+    const toggle = screen.getByRole("button", { name: "نمایش فشرده‌تر ردیف‌ها" });
+    await userEvent.click(toggle);
+
+    expect(screen.getByRole("button", { name: "نمایش راحت‌تر ردیف‌ها" })).toBeInTheDocument();
   });
 });

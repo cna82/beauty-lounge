@@ -24,6 +24,7 @@ class ServiceResource extends JsonResource
                 'name' => $this->serviceLine->name,
             ]),
             'name' => $this->name,
+            'slug' => $this->slug,
             'description' => $this->description,
             'duration_minutes' => $this->duration_minutes,
             'price' => $this->price,

@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Filter, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NativeSelect } from "@/components/native-select";
-import { ListToolbar } from "@/components/list/list-toolbar";
 import { SearchInput } from "@/components/list/search-input";
+import { ActiveFilters, FilterField, FilterPanel } from "@/components/list/filter-panel";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
@@ -55,187 +55,326 @@ export function CustomersPanel() {
     setPage(1);
   }
 
+  function clearAdvanced() {
+    setLineId(0);
+    setFileNumber("");
+    setNationalId("");
+    setPhone("");
+    setReferrer("");
+    setBirthFrom("");
+    setBirthTo("");
+    resetToFirstPage();
+  }
+
+  const activeFilters = [
+    lineId
+      ? {
+          key: "line",
+          label: `لاین: ${(lines ?? []).find((line) => line.id === lineId)?.name ?? lineId}`,
+          onClear: () => {
+            setLineId(0);
+            resetToFirstPage();
+          },
+        }
+      : null,
+    fileNumber
+      ? {
+          key: "file",
+          label: `پرونده: ${fileNumber}`,
+          onClear: () => {
+            setFileNumber("");
+            resetToFirstPage();
+          },
+        }
+      : null,
+    nationalId
+      ? {
+          key: "national",
+          label: `کد ملی: ${nationalId}`,
+          onClear: () => {
+            setNationalId("");
+            resetToFirstPage();
+          },
+        }
+      : null,
+    phone
+      ? {
+          key: "phone",
+          label: `تلفن: ${phone}`,
+          onClear: () => {
+            setPhone("");
+            resetToFirstPage();
+          },
+        }
+      : null,
+    referrer
+      ? {
+          key: "referrer",
+          label: `معرف: ${referrer}`,
+          onClear: () => {
+            setReferrer("");
+            resetToFirstPage();
+          },
+        }
+      : null,
+    birthFrom || birthTo
+      ? {
+          key: "birth",
+          label: "بازهٔ تولد",
+          onClear: () => {
+            setBirthFrom("");
+            setBirthTo("");
+            resetToFirstPage();
+          },
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
+
   const columns: Column<Customer>[] = [
     {
       key: "file_number",
       header: "پرونده",
-      render: (row) => <span className="font-medium">{row.file_number}</span>,
+      render: (row) => (
+        <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular">
+          {row.file_number}
+        </span>
+      ),
     },
     {
       key: "name",
       header: "نام و نام خانوادگی",
-      render: (row) => row.full_name,
+      cardRole: "title",
+      render: (row) => <span className="font-medium">{row.full_name}</span>,
     },
     {
       key: "national_id",
       header: "کد ملی",
-      render: (row) => <span dir="ltr">{row.national_id ?? "-"}</span>,
+      render: (row) => (
+        <bdi dir="ltr" className="text-muted-foreground tabular">
+          {row.national_id ?? "—"}
+        </bdi>
+      ),
     },
     {
       key: "line",
       header: "لاین",
-      render: (row) => <Badge variant="secondary">{row.service_line?.name ?? "-"}</Badge>,
+      render: (row) =>
+        row.service_line?.name ? (
+          <Badge variant="muted">{row.service_line.name}</Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
     },
     {
       key: "phone",
       header: "تلفن",
-      render: (row) => <span dir="ltr">{row.phones[0]?.phone ?? "-"}</span>,
+      render: (row) => (
+        <bdi dir="ltr" className="tabular">
+          {row.phones[0]?.phone ?? "—"}
+        </bdi>
+      ),
     },
     {
       key: "referrer",
       header: "معرف",
-      render: (row) => <span className="text-muted-foreground">{row.referrer ?? "-"}</span>,
+      hideOnTablet: true,
+      render: (row) => <span className="text-muted-foreground">{row.referrer ?? "—"}</span>,
     },
     {
       key: "actions",
       header: "",
       className: "w-24",
       render: (row) => (
-        <div className="flex items-center gap-1">
-          <Link
-            href={`/admin/customers/${row.id}/edit`}
-            aria-label="ویرایش"
-            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-          >
-            <Pencil className="size-4" />
-          </Link>
-          <Button variant="ghost" size="icon-sm" aria-label="حذف" onClick={() => setDeleting(row)}>
-            <Trash2 className="size-4 text-destructive" />
-          </Button>
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Link
+                  href={`/admin/customers/${row.id}/edit`}
+                  aria-label="ویرایش مشتری"
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                />
+              }
+            >
+              <Pencil className="size-4" />
+            </TooltipTrigger>
+            <TooltipContent>ویرایش</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="حذف مشتری"
+                  onClick={() => setDeleting(row)}
+                />
+              }
+            >
+              <Trash2 className="size-4 text-destructive" />
+            </TooltipTrigger>
+            <TooltipContent>حذف</TooltipContent>
+          </Tooltip>
         </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="مشتریان" description="مدیریت پروندهٔ مشتریان و اطلاعات تماس" />
-
-      <div className="space-y-4">
-        <ListToolbar>
-          <SearchInput
-            value={search}
-            onValueChange={(value) => {
-              setSearch(value);
-              resetToFirstPage();
-            }}
-            placeholder="جستجو در نام، کد ملی، پرونده، تلفن، معرف…"
-          />
-          <Button variant="outline" onClick={() => setShowAdvanced((value) => !value)}>
-            <Filter className="size-4" />
-            جستجوی پیشرفته
-          </Button>
-          <Link href="/admin/customers/new" className={buttonVariants()}>
+    <div className="space-y-5">
+      <PageHeader
+        breadcrumbs={[{ label: "پنل مدیریت", href: "/admin" }, { label: "مشتریان" }]}
+        title="مشتریان"
+        description="مدیریت پروندهٔ مشتریان و اطلاعات تماس"
+        actions={
+          <Link href="/admin/customers/new" className={buttonVariants({ variant: "brand" })}>
             <Plus className="size-4" />
             افزودن مشتری
           </Link>
-        </ListToolbar>
+        }
+      />
 
-        {showAdvanced ? (
-          <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label>لاین</Label>
-              <NativeSelect
-                value={lineId}
-                onChange={(event) => {
-                  setLineId(Number(event.target.value));
-                  resetToFirstPage();
-                }}
-              >
-                <option value={0}>همهٔ لاین‌ها</option>
-                {(lines ?? []).map((line) => (
-                  <option key={line.id} value={line.id}>
-                    {line.name}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="space-y-2">
-              <Label>شمارهٔ پرونده</Label>
-              <Input
-                inputMode="numeric"
-                value={fileNumber}
-                onChange={(event) => {
-                  setFileNumber(event.target.value);
-                  resetToFirstPage();
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>کد ملی</Label>
-              <Input
-                inputMode="numeric"
-                dir="ltr"
-                value={nationalId}
-                onChange={(event) => {
-                  setNationalId(event.target.value);
-                  resetToFirstPage();
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>تلفن</Label>
-              <Input
-                dir="ltr"
-                value={phone}
-                onChange={(event) => {
-                  setPhone(event.target.value);
-                  resetToFirstPage();
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>معرف</Label>
-              <Input
-                value={referrer}
-                onChange={(event) => {
-                  setReferrer(event.target.value);
-                  resetToFirstPage();
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>تولد از</Label>
-              <JalaliDatePicker
-                value={birthFrom}
-                onChange={(value) => {
-                  setBirthFrom(value);
-                  resetToFirstPage();
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>تولد تا</Label>
-              <JalaliDatePicker
-                value={birthTo}
-                onChange={(value) => {
-                  setBirthTo(value);
-                  resetToFirstPage();
-                }}
-              />
-            </div>
+      <DataTable
+        densityToggle
+        title="فهرست مشتریان"
+        toolbar={
+          <>
+            <SearchInput
+              value={search}
+              onValueChange={(value) => {
+                setSearch(value);
+                resetToFirstPage();
+              }}
+              placeholder="جستجو در نام، کد ملی، پرونده، تلفن، معرف…"
+            />
+            <Button
+              variant={showAdvanced ? "secondary" : "outline"}
+              onClick={() => setShowAdvanced((value) => !value)}
+              aria-expanded={showAdvanced}
+            >
+              <SlidersHorizontal className="size-4" />
+              فیلترها
+              {activeFilters.length ? (
+                <Badge variant="default" className="ms-0.5 h-5 px-1.5">
+                  {activeFilters.length}
+                </Badge>
+              ) : null}
+            </Button>
+          </>
+        }
+        columns={columns}
+        rows={data?.data ?? []}
+        loading={isLoading}
+        error={isError}
+        onRetry={() => refetch()}
+        rowKey={(row) => row.id}
+        emptyMessage="مشتری‌ای یافت نشد."
+      />
+
+      {showAdvanced ? (
+        <FilterPanel open>
+          <FilterField label="لاین">
+            <NativeSelect
+              aria-label="فیلتر لاین"
+              value={lineId}
+              onChange={(event) => {
+                setLineId(Number(event.target.value));
+                resetToFirstPage();
+              }}
+            >
+              <option value={0}>همهٔ لاین‌ها</option>
+              {(lines ?? []).map((line) => (
+                <option key={line.id} value={line.id}>
+                  {line.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FilterField>
+          <FilterField label="شمارهٔ پرونده" htmlFor="f-file">
+            <Input
+              id="f-file"
+              inputMode="numeric"
+              value={fileNumber}
+              onChange={(event) => {
+                setFileNumber(event.target.value);
+                resetToFirstPage();
+              }}
+            />
+          </FilterField>
+          <FilterField label="کد ملی" htmlFor="f-national">
+            <Input
+              id="f-national"
+              inputMode="numeric"
+              dir="ltr"
+              value={nationalId}
+              onChange={(event) => {
+                setNationalId(event.target.value);
+                resetToFirstPage();
+              }}
+            />
+          </FilterField>
+          <FilterField label="تلفن" htmlFor="f-phone">
+            <Input
+              id="f-phone"
+              dir="ltr"
+              value={phone}
+              onChange={(event) => {
+                setPhone(event.target.value);
+                resetToFirstPage();
+              }}
+            />
+          </FilterField>
+          <FilterField label="معرف" htmlFor="f-referrer">
+            <Input
+              id="f-referrer"
+              value={referrer}
+              onChange={(event) => {
+                setReferrer(event.target.value);
+                resetToFirstPage();
+              }}
+            />
+          </FilterField>
+          <FilterField label="تولد از">
+            <JalaliDatePicker
+              value={birthFrom}
+              onChange={(value) => {
+                setBirthFrom(value);
+                resetToFirstPage();
+              }}
+            />
+          </FilterField>
+          <FilterField label="تولد تا">
+            <JalaliDatePicker
+              value={birthTo}
+              onChange={(value) => {
+                setBirthTo(value);
+                resetToFirstPage();
+              }}
+            />
+          </FilterField>
+          <div className="flex items-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAdvanced}
+              className="text-muted-foreground"
+            >
+              پاک کردن فیلترها
+            </Button>
           </div>
-        ) : null}
+        </FilterPanel>
+      ) : null}
 
-        <DataTable
-          columns={columns}
-          rows={data?.data ?? []}
-          loading={isLoading}
-          error={isError}
-          onRetry={() => refetch()}
-          rowKey={(row) => row.id}
-          emptyMessage="مشتری‌ای یافت نشد."
+      <ActiveFilters filters={activeFilters} onClearAll={clearAdvanced} />
+
+      {data ? (
+        <Pagination
+          currentPage={data.meta.current_page}
+          lastPage={data.meta.last_page}
+          total={data.meta.total}
+          onPageChange={setPage}
         />
-
-        {data ? (
-          <Pagination
-            currentPage={data.meta.current_page}
-            lastPage={data.meta.last_page}
-            total={data.meta.total}
-            onPageChange={setPage}
-          />
-        ) : null}
-      </div>
+      ) : null}
 
       <ConfirmDialog
         open={Boolean(deleting)}
@@ -243,7 +382,7 @@ export function CustomersPanel() {
           if (!open) setDeleting(null);
         }}
         title="حذف مشتری"
-        description={`آیا از حذف «${deleting?.full_name ?? ""}» مطمئن هستید؟`}
+        description={`آیا از حذف «${deleting?.full_name ?? ""}» مطمئن هستید؟ این عمل بازگشت‌پذیر نیست.`}
         confirmLabel="حذف"
         loading={remove.isPending}
         onConfirm={() => {

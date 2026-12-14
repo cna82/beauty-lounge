@@ -4,7 +4,7 @@ use App\Modules\Scheduling\Controllers\Admin\ClinicScheduleController;
 use App\Modules\Scheduling\Controllers\Admin\HolidayController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin', 'throttle:api'])->prefix('admin')->group(function () {
     // Clinic-wide working hours (apply to all service lines for booking).
     Route::get('working-hours', [ClinicScheduleController::class, 'show']);
     Route::put('working-hours', [ClinicScheduleController::class, 'update']);
