@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventSensitiveResponseCaching;
 use App\Modules\Notification\Console\Commands\NotifyContractExpiry;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Enable Sanctum SPA (cookie-based) authentication for stateful requests.
         $middleware->statefulApi();
+
+        // Auth/user-specific API responses must never be stored by a browser
+        // or reverse-proxy cache (important for the PWA).
+        $middleware->api(append: [
+            PreventSensitiveResponseCaching::class,
+        ]);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

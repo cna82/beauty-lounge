@@ -114,7 +114,7 @@ export async function SiteFooter() {
     <footer className="site-footer bg-cream relative mt-auto">
       <CtaBand />
 
-      <div className="border-ink/8 border-t bg-[linear-gradient(180deg,#f6f2ea,#efeade)]">
+      <div className="border-ink/8 border-t bg-[linear-gradient(180deg,var(--site-cream),var(--site-sage-soft))]">
         <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.9fr_1.2fr] lg:gap-8">
           {/* Brand */}
           <div className="flex flex-col gap-5">

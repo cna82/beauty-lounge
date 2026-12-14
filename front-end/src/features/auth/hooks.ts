@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getApiErrorMessage, getApiErrorStatus } from "@/lib/api-client";
+import { requestPwaCacheClear } from "@/lib/pwa-client";
 import { fetchMe, logout, requestOtp, verifyOtp } from "./api";
 import type { AuthUser } from "./types";
 
@@ -54,7 +55,11 @@ export function useLogout() {
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
+      // Drop every cached query (panel data is user-specific) and ask the
+      // service worker to empty its runtime caches.
+      queryClient.clear();
       queryClient.setQueryData(authKeys.me, null);
+      requestPwaCacheClear();
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   });

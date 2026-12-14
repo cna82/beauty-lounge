@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "pwa:icons": "node scripts/generate-pwa-icons.mjs"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [

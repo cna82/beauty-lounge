@@ -79,7 +79,7 @@ export default function HomePage() {
       {/* ---------------------------------------------------------------- *
        *  Hero
        * ---------------------------------------------------------------- */}
-      <section className="relative overflow-hidden bg-[radial-gradient(120%_100%_at_85%_0%,#e9f0e9_0%,#f6f2ea_46%,#f8f4ec_100%)] pt-8 pb-16 md:pt-14 md:pb-24">
+      <section className="relative overflow-hidden bg-[radial-gradient(120%_100%_at_85%_0%,var(--site-sage-soft)_0%,var(--site-cream)_46%,var(--site-paper)_100%)] pt-8 pb-16 md:pt-14 md:pb-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="blob bg-sage-soft/60 absolute start-[8%] -top-32 size-[26rem] blur-3xl" />
           <div className="blob bg-champagne-soft/50 absolute end-[-6rem] bottom-[-6rem] size-[22rem] blur-3xl" />
@@ -188,7 +188,7 @@ export default function HomePage() {
 
             <div className="absolute start-0 top-[16%] hidden -translate-x-2 sm:block">
               <div className="float-card border-ink/8 bg-paper/85 flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-[0_20px_40px_-28px_rgba(23,59,49,0.55)] backdrop-blur-md">
-                <span className="bg-champagne-soft flex size-8 items-center justify-center rounded-full text-[#6d5228]">
+                <span className="bg-champagne-soft flex size-8 items-center justify-center rounded-full text-gold-foreground">
                   <Sparkles aria-hidden="true" className="size-4" />
                 </span>
                 <span className="flex flex-col">

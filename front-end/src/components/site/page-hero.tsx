@@ -60,10 +60,10 @@ export function PageHero({
   size?: "md" | "lg";
 }) {
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eff4ec_0%,#f6f2ea_88%)] pt-10 pb-[clamp(3.5rem,7vw,6rem)] md:pt-14">
+    <section className="relative overflow-hidden bg-[linear-gradient(180deg,var(--site-sage-soft)_0%,var(--site-cream)_88%)] pt-10 pb-[clamp(3.5rem,7vw,6rem)] md:pt-14">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="blob absolute -end-24 -top-24 size-[22rem] bg-[#dfe9e1]/70 blur-3xl" />
-        <div className="blob absolute -start-20 bottom-0 size-[16rem] bg-[#ecdfc8]/60 blur-3xl" />
+        <div className="blob bg-sage-soft/70 absolute -end-24 -top-24 size-[22rem] blur-3xl" />
+        <div className="blob bg-champagne-soft/60 absolute -start-20 bottom-0 size-[16rem] blur-3xl" />
         <Botanicals className="absolute -end-6 top-10 h-64 w-auto opacity-35 md:h-80" />
         <Sparkle className="absolute start-[12%] top-16 size-6 opacity-70" />
         <svg

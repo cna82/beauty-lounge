@@ -26,6 +26,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Hand-written service worker: runs in the ServiceWorker global scope, not
+    // the browser/jsdom one ESLint is configured for.
+    "public/sw.js",
   ]),
 ]);
 

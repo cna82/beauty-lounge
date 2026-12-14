@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { pwaConfig } from "@/config/pwa";
 
 /**
  * Typography is loaded once, here, so every route group shares the same
@@ -65,13 +66,28 @@ export const metadata: Metadata = {
   },
   description: "کلینیک زیبایی بیوتی لانژ",
   applicationName: siteName,
+  appleWebApp: {
+    capable: true,
+    title: siteName,
+    statusBarStyle: "black-translucent",
+  },
+  other: {
+    // Next emits `mobile-web-app-capable`; older iOS Safari still looks for the
+    // Apple-prefixed variant when launching from the home screen.
+    "apple-mobile-web-app-capable": "yes",
+  },
+  icons: {
+    apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fbf8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1209" },
+    { media: "(prefers-color-scheme: light)", color: pwaConfig.viewportLightColor },
+    { media: "(prefers-color-scheme: dark)", color: pwaConfig.viewportDarkColor },
   ],
+  viewportFit: "cover",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

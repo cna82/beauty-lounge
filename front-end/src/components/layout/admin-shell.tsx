@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/brand/brand-logo";
+import { PwaProvider } from "@/components/pwa/pwa-provider";
+import { InstallPrompt } from "@/features/pwa/components/install-prompt";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { CommandPalette, useCommandShortcut } from "./command-palette";
@@ -26,6 +28,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh bg-background">
+      <PwaProvider />
       {/* Desktop sidebar */}
       <aside
         className={cn(
@@ -83,6 +86,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         />
 
         <main id="main-content" className="flex-1 px-3 py-4 sm:px-5 sm:py-6">
+          <div className="mx-auto w-full max-w-[84rem]">
+            <InstallPrompt className="mb-4" />
+          </div>
           <div key={pathname} className="animate-content-enter mx-auto w-full max-w-[84rem]">
             {children}
           </div>

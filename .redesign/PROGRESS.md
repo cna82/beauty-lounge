@@ -124,5 +124,32 @@ pages could not be verified visually this pass. Start the backend (`php artisan 
 
 ## Phase 4 — Pages (every route)
 ## Phase 5 — Charts, tables, forms
-## Phase 6 — Audits (dark / RTL / responsive / a11y / perf)
+## Phase 6 — Audits (partial, static) — DONE (static portion)
+
+Static audit results (grep over all 254 TS/TSX files):
+
+| Check | Result |
+|---|---|
+| `!important` / Tailwind `!` modifier | **0** |
+| physical `ml/mr/pl/pr` | **0** |
+| physical `text-left/right` | **0** |
+| physical `rounded-l/r`, `border-l/r` | **0** |
+| stock palette classes (blue/slate/zinc/…) | **0** |
+| `space-x-*` | 1 → verified in compiled CSS to emit `margin-inline-*` (logical, RTL-correct) |
+| physical `left/right` | 7 → all are Base UI **physical** `data-[side=left|right]` placements in `sheet.tsx`, required for correctness |
+| hardcoded hex outside tokens | reduced to artwork + config only (see below) |
+
+- Tokenised the last **surface** hexes: site footer gradient, page-hero gradient + two blobs and the
+  home radial hero now use `--site-*` / `sage-soft` / `champagne-soft`; the champagne chip glyph
+  uses `gold-foreground`.
+- Remaining hexes are **artwork data** (`components/site/decor.tsx` 37, contact map SVG 11) and
+  **config** (`config/pwa.ts`, `config/site.ts` theme colours) — intentional, not styling drift.
+- All five chart components are token-driven (`var(--chart-1..6)`, `var(--gold)`) with no hex.
+- Tests grew to **15 files / 73 tests** (concurrent work) — all pass.
+
+**Blocked:** authenticated visual audits (dark parity per route, 360/768/1024/1440/1920,
+keyboard-only) need the API. The API currently 500s on every guest request because
+`back-end/bootstrap/app.php` redirects guests to a `login` named route that does not exist
+(`RouteNotFoundException`), so `/admin`, `/staff`, `/customer` always fall back to `/login`.
+
 ## Phase 7 — Final verification + report

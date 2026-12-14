@@ -36,7 +36,13 @@ export function getApiErrorMessage(
     }
     if (data?.message) return data.message;
     if (error.code === "ECONNABORTED") return "زمان درخواست به پایان رسید.";
-    if (!error.response) return "ارتباط با سرور برقرار نشد.";
+    if (!error.response) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return "شما به اینترنت متصل نیستید. پس از برقراری اتصال دوباره تلاش کنید.";
+      }
+
+      return "ارتباط با سرور برقرار نشد.";
+    }
   }
 
   return fallback;
