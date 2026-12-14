@@ -98,6 +98,8 @@ export function TrendChart({
             axisLine={false}
             tickLine={false}
             tickMargin={10}
+            interval="preserveStartEnd"
+            minTickGap={24}
           />
           <YAxis
             yAxisId="rev"

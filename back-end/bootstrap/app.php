@@ -25,6 +25,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // Enable Sanctum SPA (cookie-based) authentication for stateful requests.
         $middleware->statefulApi();
 
+        /*
+         * API-only application: the framework default redirects guests to a
+         * named `login` route, which does not exist here, so every
+         * unauthenticated request threw RouteNotFoundException (500) instead
+         * of a proper 401. API calls keep returning a 401 JSON response (see
+         * withExceptions); any other guest request falls through to the SPA
+         * login page.
+         */
+        $middleware->redirectGuestsTo(fn (Request $request): string => '/login');
+
         // Auth/user-specific API responses must never be stored by a browser
         // or reverse-proxy cache (important for the PWA).
         $middleware->api(append: [

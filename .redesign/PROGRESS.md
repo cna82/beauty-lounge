@@ -122,9 +122,36 @@ Gates (must be green at the end of every phase):
 pages could not be verified visually this pass. Start the backend (`php artisan serve` +
 `migrate`) to continue.
 
-## Phase 4 — Pages (every route)
-## Phase 5 — Charts, tables, forms
-## Phase 6 — Audits (partial, static) — DONE (static portion)
+## Phase 4 — Pages (every route) — IN PROGRESS
+
+Verified live and polished: dashboard, customers, login, public home. Remaining routes need the
+same pass (users, visits, services + lines, scheduling, personnel, notifications, reports,
+appointments, settings, staff, customer, 13 site pages).
+
+## Phase 5 — Charts, tables, forms — PARTIAL (visual pass)
+
+Live audit with a real authenticated session (OTP login through the API, browser at ~800px):
+
+- **Fixed:** stat-card money values broke mid-number across 3 lines in narrow cards →
+  `text-lg / sm:text-xl / xl:text-2xl`, no `break-words`. Verified: `۶٬۰۰۰٬۰۰۰ تومان` now
+  wraps to 2 clean lines (number / unit).
+- **Fixed:** trend-chart x-axis labels collided at narrow widths → `interval="preserveStartEnd"`
+  + `minTickGap={24}`.
+- **Fixed:** breadcrumb wrapped mid-label in the topbar → nowrap + truncation.
+- **Fixed:** dark sidebar was lighter than the content surface → `oklch(0.15 0.021 138.8)`
+  (deepest green, reads as a distinct rail).
+- **Verified:** dashboard (light + dark, real data), customers list (header/table/filters/
+  pagination/density), login (light + dark), public home. 0 console errors.
+
+## Backend unblock (owner-authorised, minimal)
+
+`bootstrap/app.php` relied on Laravel's default `redirectGuestsTo(fn () => route('login'))`.
+This API-only app has no `login` route, so **every** guest request threw
+`RouteNotFoundException` → 500 instead of 401, which made `/admin` unreachable. Replaced the
+callback with a literal `'/login'`; API routes were already configured to render JSON, so they
+now return a proper **401**. No auth semantics changed. `pint` clean, 52 backend tests pass.
+
+## Phase 6 — Audits (static + partial visual) — DONE (static), PARTIAL (visual)
 
 Static audit results (grep over all 254 TS/TSX files):
 
@@ -146,10 +173,9 @@ Static audit results (grep over all 254 TS/TSX files):
   **config** (`config/pwa.ts`, `config/site.ts` theme colours) — intentional, not styling drift.
 - All five chart components are token-driven (`var(--chart-1..6)`, `var(--gold)`) with no hex.
 - Tests grew to **15 files / 73 tests** (concurrent work) — all pass.
-
-**Blocked:** authenticated visual audits (dark parity per route, 360/768/1024/1440/1920,
-keyboard-only) need the API. The API currently 500s on every guest request because
-`back-end/bootstrap/app.php` redirects guests to a `login` named route that does not exist
-(`RouteNotFoundException`), so `/admin`, `/staff`, `/customer` always fall back to `/login`.
+- Live visual audit (authenticated): dashboard light + dark, customers list, login, public home —
+  dark parity and RTL checked on those; **0 console errors**.
+- **Still open:** responsive at 360/1024/1440/1920 and a keyboard-only sweep (the in-app browser
+  window is fixed at ~800px), plus the per-route dark/RTL pass for the routes not yet visited.
 
 ## Phase 7 — Final verification + report

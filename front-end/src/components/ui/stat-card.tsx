@@ -143,7 +143,7 @@ export function StatCard({
 
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="text-[1.35rem] leading-tight font-bold break-words tabular sm:text-2xl">
+          <div className="text-lg leading-tight font-bold tabular sm:text-xl xl:text-2xl">
             {value}
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

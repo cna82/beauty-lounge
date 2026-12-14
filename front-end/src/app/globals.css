@@ -321,7 +321,7 @@
   --chart-6: var(--sage-300);
 
   /* ---- Sidebar: deepest green ---- */
-  --sidebar: var(--sage-950);
+  --sidebar: oklch(0.15 0.021 138.8);
   --sidebar-foreground: var(--sage-50);
   --sidebar-muted-foreground: var(--sage-400);
   --sidebar-primary: oklch(0.795 0.1 88.9);
