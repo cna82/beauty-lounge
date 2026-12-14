@@ -193,7 +193,7 @@ export function PersonnelForm({ personnel }: { personnel?: Personnel | null }) {
             <Users className="size-[18px]" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-heading text-base font-semibold tracking-tight">نوع پرسنل</h2>
+            <h2 className="font-heading text-base font-semibold">نوع پرسنل</h2>
             <p className="mt-1 text-caption text-muted-foreground">
               ابتدا نوع پرسنل را انتخاب کنید؛ فیلدهای مربوطه نمایش داده می‌شوند.
             </p>
@@ -494,12 +494,8 @@ export function PersonnelForm({ personnel }: { personnel?: Personnel | null }) {
               aria-hidden="true"
               className="pointer-events-none absolute -end-10 -top-16 size-40 rounded-full bg-white/10 blur-2xl"
             />
-            <p className="text-overline tracking-wider text-primary-foreground/75 uppercase">
-              جمع کل حقوق
-            </p>
-            <p className="mt-2 text-2xl font-bold tracking-tight tabular">
-              {formatToman(breakdown.total)}
-            </p>
+            <p className="text-overline text-primary-foreground/75">جمع کل حقوق</p>
+            <p className="mt-2 text-2xl font-bold tabular">{formatToman(breakdown.total)}</p>
             <dl className="mt-4 space-y-1.5 border-t border-white/15 pt-3 text-caption">
               <div className="flex items-center justify-between">
                 <dt className="text-primary-foreground/75">مبلغ اضافه‌کار</dt>
@@ -526,9 +522,7 @@ export function PersonnelForm({ personnel }: { personnel?: Personnel | null }) {
               <ShieldCheck className="size-[18px]" aria-hidden="true" />
             </span>
             <span className="flex-1">
-              <span className="block font-heading text-base font-semibold tracking-tight">
-                اطلاعات ضامن
-              </span>
+              <span className="block font-heading text-base font-semibold">اطلاعات ضامن</span>
               <span className="mt-1 block text-caption text-muted-foreground">
                 برای این نوع پرسنل ثبت اطلاعات ضامن الزامی است.
               </span>

@@ -115,7 +115,7 @@ export function SidebarNav({
           {collapsed ? (
             <span className="mx-auto my-1 h-px w-6 bg-sidebar-border" aria-hidden="true" />
           ) : (
-            <span className="px-3 pb-1 text-[0.6875rem] font-semibold tracking-wider text-sidebar-muted-foreground/80 uppercase">
+            <span className="px-3 pb-1 text-[0.6875rem] font-semibold text-sidebar-muted-foreground/80">
               {section.label}
             </span>
           )}

@@ -115,9 +115,7 @@ export function DataTable<T>({
     <div className={cn("space-y-3", className)}>
       {showHeaderStrip ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {title ? (
-            <h2 className="shrink-0 text-subheading font-semibold tracking-tight">{title}</h2>
-          ) : null}
+          {title ? <h2 className="shrink-0 text-subheading font-semibold">{title}</h2> : null}
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
             {toolbar}
             {densityToggle ? (
@@ -224,9 +222,7 @@ export function DataTable<T>({
                 key={rowKey(row, index)}
                 className="rounded-xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.07] dark:ring-foreground/10"
               >
-                {cardTitle ? (
-                  <div className="font-medium tracking-tight">{cardTitle.render(row)}</div>
-                ) : null}
+                {cardTitle ? <div className="font-medium">{cardTitle.render(row)}</div> : null}
 
                 {details.length ? (
                   <dl className="mt-3 space-y-2">

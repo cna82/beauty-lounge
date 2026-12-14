@@ -63,10 +63,7 @@ function DropdownMenuLabel({
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn(
-        "px-2 py-1.5 text-overline tracking-wider text-muted-foreground uppercase data-inset:ps-8",
-        className,
-      )}
+      className={cn("px-2 py-1.5 text-overline text-muted-foreground data-inset:ps-8", className)}
       {...props}
     />
   );
@@ -230,7 +227,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ms-auto font-mono text-[0.6875rem] tracking-widest text-muted-foreground/80 group-focus/dropdown-menu-item:text-accent-foreground",
+        "text-[0.6875rem]st ms-auto font-mono text-muted-foreground/80 group-focus/dropdown-menu-item:text-accent-foreground",
         className,
       )}
       {...props}

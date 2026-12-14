@@ -12,9 +12,7 @@ export function FullPageLoader() {
         <span className="flex size-9 items-center justify-center rounded-xl bg-gold-gradient shadow-brand">
           <BrandMark className="size-6" />
         </span>
-        <span className="font-heading text-base font-semibold tracking-tight">
-          {siteConfig.name}
-        </span>
+        <span className="font-heading text-base font-semibold">{siteConfig.name}</span>
       </div>
       <div className="relative h-1 w-40 overflow-hidden rounded-full bg-surface-3">
         <span className="animate-shimmer absolute inset-y-0 start-0 w-1/3 rounded-full bg-primary" />

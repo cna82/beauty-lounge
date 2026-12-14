@@ -24,9 +24,7 @@ export function RecordSummary({ items, className }: { items: SummaryItem[]; clas
     >
       {visible.map((item) => (
         <div key={item.label} className="min-w-0">
-          <dt className="text-overline tracking-wider text-muted-foreground uppercase">
-            {item.label}
-          </dt>
+          <dt className="text-overline text-muted-foreground">{item.label}</dt>
           <dd
             className={cn("mt-1.5 truncate text-sm font-medium", item.ltr && "text-start tabular")}
             dir={item.ltr ? "ltr" : undefined}

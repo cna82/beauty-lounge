@@ -18,7 +18,7 @@ export default function NotFound() {
         <ThemeToggle />
       </div>
 
-      <span className="text-gradient-brand font-heading text-[5.5rem] leading-none font-bold tracking-tighter">
+      <span className="text-gradient-brand font-heading text-[5.5rem] leading-none font-bold">
         ۴۰۴
       </span>
 

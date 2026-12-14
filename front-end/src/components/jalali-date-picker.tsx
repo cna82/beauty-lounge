@@ -473,7 +473,7 @@ export function JalaliDatePicker({
         data-invalid={invalid || undefined}
         onClick={() => (open ? setOpen(false) : openPanel())}
         className={cn(
-          "flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card ps-3 pe-2.5 text-sm shadow-2xs transition-[color,box-shadow,border-color] duration-150 outline-none hover:border-primary/25 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-input/25",
+          "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card ps-3 pe-2.5 text-sm shadow-2xs transition-[color,box-shadow,border-color] duration-150 outline-none hover:border-primary/25 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 dark:bg-input/25",
           !label && "text-muted-foreground",
           invalid &&
             "border-destructive ring-3 ring-destructive/20 focus-visible:border-destructive",

@@ -128,15 +128,13 @@ export default function LoginPage() {
               <BrandMark className="size-6" />
             </span>
             <span className="flex flex-col">
-              <span className="font-heading text-base font-semibold tracking-tight">
-                {siteConfig.name}
-              </span>
+              <span className="font-heading text-base font-semibold">{siteConfig.name}</span>
               <span className="text-[0.6875rem] text-primary-foreground/70">پنل مدیریت کلینیک</span>
             </span>
           </div>
 
           <div className="relative space-y-5">
-            <h2 className="font-heading text-2xl leading-snug font-bold tracking-tight">
+            <h2 className="font-heading text-2xl leading-snug font-bold">
               زیبایی، دقیق و حرفه‌ای مدیریت می‌شود
             </h2>
             <p className="max-w-sm text-caption leading-7 text-primary-foreground/80">
@@ -170,9 +168,7 @@ export default function LoginPage() {
               <BrandMark className="size-6" />
             </span>
             <span className="flex flex-col">
-              <span className="font-heading text-base font-semibold tracking-tight">
-                {siteConfig.name}
-              </span>
+              <span className="font-heading text-base font-semibold">{siteConfig.name}</span>
               <span className="text-[0.6875rem] text-muted-foreground">پنل مدیریت کلینیک</span>
             </span>
           </div>

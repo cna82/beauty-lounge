@@ -585,6 +585,16 @@
   }
 }
 
+/* Touch targets: on coarse pointers every control gets a 44px minimum.
+   Desktop density is unchanged. */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="select-trigger"] {
+    min-height: 2.75rem;
+  }
+}
+
 /* Windows High Contrast / forced-colors: keep meaning, drop decoration.
    Unlayered so it wins over utility layers without !important. */
 @media (forced-colors: active) {

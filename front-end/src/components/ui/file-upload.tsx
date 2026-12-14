@@ -93,7 +93,7 @@ export function FileUpload({
           <button
             type="button"
             onClick={() => setLightbox(true)}
-            className="group relative size-20 shrink-0 overflow-hidden rounded-lg ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="group relative size-20 shrink-0 overflow-hidden rounded-lg ring-1 ring-foreground/10 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             aria-label="نمایش بزرگ تصویر"
           >
             {/* Signed private-storage thumbnail. */}

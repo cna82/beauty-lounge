@@ -84,7 +84,26 @@ Gates (must be green at the end of every phase):
       stays light by design).
 - [x] Gates: typecheck ✅ · lint ✅ · format:check ✅ · test ✅ 55 · build ✅
 
-## Phase 2 — Primitives
+## Phase 2 — Primitives — DONE
+
+- [x] **Hit targets** now meet the brief: `button` default 40px, `lg` 44px; `sm`/`xs`/`icon-sm`/`icon-xs`
+      keep their visual density but carry an invisible `::after` hit area that expands them to 40px;
+      `input`/`textarea`/`select`/`native-select`/date-picker triggers 40px; checkbox 20px + 44px
+      hit area; switch 24×44 + 44px hit area. Added a `(pointer: coarse)` rule that lifts every
+      control to **44px on touch** without changing desktop layout.
+- [x] **Focus**: switched every core control (button, input, textarea, select, checkbox, switch,
+      segmented, tabs, radio, file-upload) to `outline-2 + outline-offset-2` in the ring colour —
+      context-independent, so it reads correctly on the dark sidebar, brand panels and glass bars.
+      Invalid state uses a destructive outline. Removed all `ring-3` focus rings.
+- [x] **Persian typography**: removed `tracking-*` and `uppercase` from 18 admin files (headings,
+      overlines, table heads, sidebar section labels, stat labels, record summaries). Latin-only
+      tracking kept where the text is genuinely Latin (site eyebrows, mono phone/shortcuts).
+- [x] **Tables**: 48px header, 48px rows (`py-3.5`), 12px semibold headers, tabular numerals,
+      sticky-header background opaque.
+- [x] **Press feedback**: `active:scale-[0.98]` on buttons.
+- [x] Verified: no hardcoded colours in `components/ui`; no `ring-3` focus rings remain.
+- [x] Gates: typecheck ✅ · lint ✅ · format:check ✅ · test ✅ · build ✅
+
 ## Phase 3 — App shell
 ## Phase 4 — Pages (every route)
 ## Phase 5 — Charts, tables, forms

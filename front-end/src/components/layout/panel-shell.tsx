@@ -28,9 +28,7 @@ export function SimplePanelShell({
               <BrandMark className="size-6" />
             </span>
             <span className="flex flex-col">
-              <span className="font-heading text-sm font-semibold tracking-tight">
-                {siteConfig.name}
-              </span>
+              <span className="font-heading text-sm font-semibold">{siteConfig.name}</span>
               <span className="text-[0.6875rem] text-muted-foreground">{subtitle ?? title}</span>
             </span>
           </Link>

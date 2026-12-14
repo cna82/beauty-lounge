@@ -12,7 +12,7 @@ export function NativeSelect({ className, children, ...props }: React.ComponentP
     <div className={cn("relative w-full", className)}>
       <select
         className={cn(
-          "h-9 w-full appearance-none rounded-lg border border-input bg-card ps-3 pe-9 text-sm shadow-2xs transition-[color,box-shadow,border-color] duration-150 outline-none hover:border-primary/25 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/25",
+          "h-10 w-full appearance-none rounded-lg border border-input bg-card ps-3 pe-9 text-sm shadow-2xs transition-[color,box-shadow,border-color] duration-150 outline-none hover:border-primary/25 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-destructive dark:bg-input/25",
         )}
         {...props}
       >
