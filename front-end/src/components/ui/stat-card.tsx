@@ -108,7 +108,7 @@ export function StatCard({
       className={cn(
         "group/stat relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl p-5 shadow-soft ring-1 transition-shadow duration-200 hover:shadow-elevated",
         emphasis
-          ? "bg-brand-gradient text-primary-foreground ring-white/10"
+          ? "emphasis-surface ring-foreground/10 dark:ring-white/[0.08]"
           : "bg-card text-card-foreground ring-foreground/[0.07] dark:ring-foreground/10",
         className,
       )}
@@ -116,16 +116,13 @@ export function StatCard({
       {emphasis ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -end-10 -top-16 size-40 rounded-full bg-white/10 blur-2xl"
+          className="pointer-events-none absolute -end-10 -top-16 size-40 rounded-full emphasis-chip blur-2xl"
         />
       ) : null}
 
       <div className="flex items-start justify-between gap-3">
         <span
-          className={cn(
-            "text-overline",
-            emphasis ? "text-primary-foreground/75" : "text-muted-foreground",
-          )}
+          className={cn("text-overline", emphasis ? "emphasis-muted" : "text-muted-foreground")}
         >
           {label}
         </span>
@@ -133,7 +130,7 @@ export function StatCard({
           <span
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-lg",
-              emphasis ? "bg-white/15 text-primary-foreground" : toneClasses[tone],
+              emphasis ? "emphasis-chip" : toneClasses[tone],
             )}
           >
             <Icon className="size-[18px]" aria-hidden="true" />
@@ -152,7 +149,7 @@ export function StatCard({
                 className={cn(
                   "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[0.6875rem] font-semibold tabular-nums",
                   emphasis
-                    ? "bg-white/15 text-primary-foreground"
+                    ? "emphasis-chip"
                     : up
                       ? "bg-success/12 text-success"
                       : "bg-destructive/12 text-destructive",
@@ -170,7 +167,7 @@ export function StatCard({
               <span
                 className={cn(
                   "text-caption",
-                  emphasis ? "text-primary-foreground/70" : "text-muted-foreground",
+                  emphasis ? "emphasis-muted" : "text-muted-foreground",
                 )}
               >
                 {delta?.label ?? hint}
@@ -180,7 +177,7 @@ export function StatCard({
         </div>
 
         {sparkline?.length ? (
-          <div className={cn("w-20 shrink-0 self-end", emphasis && "text-primary-foreground")}>
+          <div className={cn("w-20 shrink-0 self-end", emphasis && "emphasis-muted")}>
             <Sparkline data={sparkline} />
           </div>
         ) : null}

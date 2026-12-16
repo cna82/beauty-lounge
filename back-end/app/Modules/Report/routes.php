@@ -9,7 +9,9 @@ Route::middleware(['auth:sanctum', 'role:admin', 'throttle:api'])->prefix('admin
     Route::get('lines', [ReportController::class, 'lines']);
     Route::get('services', [ReportController::class, 'services']);
     Route::get('experts', [ReportController::class, 'experts']);
-    Route::get('customers', [ReportController::class, 'customers']);
+    Route::get('visits', [ReportController::class, 'visits']);
+    // Kept as an alias so older clients keep working.
+    Route::get('customers', [ReportController::class, 'visits']);
     Route::get('dashboard', [ReportController::class, 'dashboard']);
     Route::get('export', [ReportController::class, 'export']);
 });

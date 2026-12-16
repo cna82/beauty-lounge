@@ -27,3 +27,4 @@ require __DIR__.'/../app/Modules/Notification/routes.php';
 require __DIR__.'/../app/Modules/System/routes.php';
 require __DIR__.'/../app/Modules/Report/routes.php';
 require __DIR__.'/../app/Modules/PublicSite/routes.php';
+require __DIR__.'/../app/Modules/Task/routes.php';

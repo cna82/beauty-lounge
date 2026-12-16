@@ -1,18 +1,19 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Phone, Plus, StickyNote, Trash2, UserRound } from "lucide-react";
+import { FileText, Layers, Phone, Plus, StickyNote, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { JalaliDatePicker } from "@/components/jalali-date-picker";
 import { FormActions, FormField, FormSection } from "@/components/form/form-layout";
+import { cn } from "@/lib/utils";
 import { useServiceLines } from "@/features/services/hooks";
-import { useCreateCustomer, useUpdateCustomer } from "../hooks";
+import { useCreateCustomer, useNextFileNumber, useUpdateCustomer } from "../hooks";
 import { customerSchema, type CustomerFormValues } from "../schema";
 import type { Customer } from "../types";
 
@@ -22,6 +23,7 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
   const { data: lines } = useServiceLines();
   const create = useCreateCustomer();
   const update = useUpdateCustomer();
+  const { data: suggestedFileNumber } = useNextFileNumber(!isEdit);
 
   const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
@@ -33,7 +35,7 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
       father_name: customer?.father_name ?? "",
       address: customer?.address ?? "",
       birth_date: customer?.birth_date ?? "",
-      service_line_id: customer?.service_line_id ?? 0,
+      service_line_ids: customer?.service_line_ids ?? [],
       referrer: customer?.referrer ?? "",
       notes: customer?.notes ?? "",
       phones:
@@ -45,21 +47,29 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
     },
   });
 
+  // Offer the next free number once; the manager can still type another one.
+  useEffect(() => {
+    if (isEdit || suggestedFileNumber === undefined) return;
+    if (form.getValues("file_number")) return;
+    form.setValue("file_number", String(suggestedFileNumber));
+  }, [form, isEdit, suggestedFileNumber]);
+
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "phones" });
   const watchedPhones = useWatch({ control: form.control, name: "phones" });
+  const watchedLineIds = useWatch({ control: form.control, name: "service_line_ids" });
   const submitting = create.isPending || update.isPending;
   const errors = form.formState.errors;
 
   function onSubmit(values: CustomerFormValues) {
     const payload = {
-      file_number: values.file_number ? Number(values.file_number) : undefined,
+      file_number: Number(values.file_number),
       first_name: values.first_name,
       last_name: values.last_name,
       national_id: values.national_id ? values.national_id : null,
       father_name: values.father_name ? values.father_name : null,
       address: values.address ? values.address : null,
       birth_date: values.birth_date ? values.birth_date : null,
-      service_line_id: values.service_line_id,
+      service_line_ids: values.service_line_ids,
       referrer: values.referrer ? values.referrer : null,
       notes: values.notes ? values.notes : null,
       phones: values.phones.map((phone) => ({
@@ -81,14 +91,20 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <FormSection
         title="مشخصات پرونده"
-        description="اطلاعات هویتی و انتساب مشتری به لاین خدمات"
+        description="شمارهٔ پرونده یکتاست؛ می‌توانید آن را ویرایش کنید."
         icon={UserRound}
       >
-        <FormField label="شمارهٔ پرونده" htmlFor="c-file" hint="خالی بگذارید تا خودکار تولید شود.">
+        <FormField
+          label="شمارهٔ پرونده"
+          htmlFor="c-file"
+          required
+          error={errors.file_number?.message}
+          hint="پیشنهاد سیستم؛ در صورت نیاز تغییرش دهید."
+        >
           <Input
             id="c-file"
             inputMode="numeric"
-            placeholder="خودکار"
+            placeholder="مثلاً 1001"
             {...form.register("file_number")}
           />
         </FormField>
@@ -118,21 +134,66 @@ export function CustomerForm({ customer }: { customer?: Customer | null }) {
             )}
           />
         </FormField>
-        <FormField label="لاین مشتری" required error={errors.service_line_id?.message}>
-          <NativeSelect
-            aria-label="لاین مشتری"
-            {...form.register("service_line_id", { valueAsNumber: true })}
-          >
-            {(lines ?? []).map((line) => (
-              <option key={line.id} value={line.id}>
-                {line.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
         <FormField label="معرف" htmlFor="c-referrer">
           <Input id="c-referrer" {...form.register("referrer")} />
         </FormField>
+      </FormSection>
+
+      <FormSection
+        title="لاین‌های خدمات"
+        description="مشتری می‌تواند هم‌زمان عضو چند لاین باشد."
+        icon={Layers}
+        contentClassName="sm:grid-cols-1"
+      >
+        <Controller
+          control={form.control}
+          name="service_line_ids"
+          render={({ field }) => (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {(lines ?? [])
+                  .filter((line) => line.is_active || field.value.includes(line.id))
+                  .map((line) => {
+                    const active = field.value.includes(line.id);
+
+                    return (
+                      <button
+                        key={line.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          field.onChange(
+                            active
+                              ? field.value.filter((id) => id !== line.id)
+                              : [...field.value, line.id],
+                          )
+                        }
+                        className={cn(
+                          "rounded-lg border px-3 py-1.5 text-caption transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                          active
+                            ? "border-primary/40 bg-primary/12 font-medium text-primary"
+                            : "border-border text-muted-foreground hover:bg-surface-2/60 hover:text-foreground",
+                          !line.is_active && "opacity-70",
+                        )}
+                      >
+                        {line.name}
+                        {!line.is_active ? " (غیرفعال)" : ""}
+                      </button>
+                    );
+                  })}
+              </div>
+              {errors.service_line_ids ? (
+                <p className="text-[0.75rem] font-medium text-destructive" role="alert">
+                  {errors.service_line_ids.message}
+                </p>
+              ) : (
+                <p className="text-[0.75rem] text-muted-foreground">
+                  {(watchedLineIds ?? []).length} لاین انتخاب شده است.
+                </p>
+              )}
+            </div>
+          )}
+        />
       </FormSection>
 
       <FormSection

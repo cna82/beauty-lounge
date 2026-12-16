@@ -50,7 +50,11 @@ export function ExpertsBarChart({ experts }: { experts: ExpertReport[] }) {
   }
 
   return (
-    <div dir="ltr" className="h-[min(26rem,60vh)] w-full">
+    <div
+      dir="ltr"
+      className="w-full"
+      style={{ height: Math.min(416, Math.max(168, data.length * 54 + 72)) }}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
           <defs>

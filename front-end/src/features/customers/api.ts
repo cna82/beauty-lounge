@@ -41,3 +41,15 @@ export async function updateCustomer(id: number, payload: CustomerPayload): Prom
 export async function deleteCustomer(id: number): Promise<void> {
   await apiClient.delete(`/admin/customers/${id}`);
 }
+
+/**
+ * Highest file number + 1, offered as a suggestion. The manager still owns the
+ * number and may overwrite it.
+ */
+export async function getNextFileNumber(): Promise<number> {
+  const { data } = await apiClient.get<{ file_number: number }>(
+    "/admin/customers/next-file-number",
+  );
+
+  return data.file_number;
+}

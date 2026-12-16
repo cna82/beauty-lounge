@@ -67,7 +67,10 @@ export function EditCustomerView() {
           { label: "شمارهٔ پرونده", value: data.file_number },
           { label: "کد ملی", value: data.national_id ?? "—", ltr: true },
           { label: "تلفن اصلی", value: data.phones[0]?.phone ?? "—", ltr: true },
-          { label: "لاین", value: data.service_line?.name ?? "—" },
+          {
+            label: "لاین‌ها",
+            value: data.service_lines.map((line) => line.name).join("، ") || "—",
+          },
           {
             label: "تاریخ تولد",
             value: data.birth_date ? formatJalaliDate(data.birth_date) : "—",

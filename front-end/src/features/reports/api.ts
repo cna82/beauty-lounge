@@ -1,7 +1,5 @@
 import { apiClient } from "@/lib/api-client";
 import type {
-  CustomerReport,
-  CustomerReportParams,
   ExpertReport,
   ExpertReportParams,
   ExportFormat,
@@ -12,6 +10,8 @@ import type {
   ReportSummary,
   ServiceReport,
   TrendPoint,
+  VisitLedger,
+  VisitLedgerParams,
 } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
@@ -56,8 +56,9 @@ export async function getExperts(params: ExpertReportParams): Promise<ExpertRepo
   return data.experts;
 }
 
-export async function getCustomersReport(params: CustomerReportParams): Promise<CustomerReport> {
-  const { data } = await apiClient.get<CustomerReport>("/admin/reports/customers", { params });
+/** Per-visit ledger with the material cost entered for every visit. */
+export async function getVisitLedger(params: VisitLedgerParams): Promise<VisitLedger> {
+  const { data } = await apiClient.get<VisitLedger>("/admin/reports/visits", { params });
 
   return data;
 }

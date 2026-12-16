@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'service_id',
     'service_line_id',
     'price',
+    'material_cost',
     'performed_at',
     'notes',
 ])]
@@ -28,6 +29,7 @@ class Visit extends Model
     {
         return [
             'price' => 'integer',
+            'material_cost' => 'integer',
             'performed_at' => 'datetime',
         ];
     }

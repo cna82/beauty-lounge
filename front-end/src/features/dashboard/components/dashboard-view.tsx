@@ -1,7 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CalendarCheck, Coins, TrendingUp, UserPlus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CalendarCheck,
+  ClipboardList,
+  DollarSign,
+  ListChecks,
+  Sparkles,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -10,26 +20,16 @@ import { buttonVariants } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/data-table";
 import { ErrorState } from "@/components/states/error-state";
 import { useMe } from "@/features/auth/hooks";
-import { LazyTrendChart } from "@/features/reports/components/trend-chart-lazy";
-import { TrendLegend } from "@/features/reports/components/trend-legend";
-import { formatJalaliDate, formatJalaliDateTime, formatNumber, formatToman } from "@/lib/format";
+import { formatJalaliDate, formatJalaliDateTime, formatNumber } from "@/lib/format";
 import { useDashboard } from "../hooks";
 import type { DashboardRecentVisit } from "../types";
+import { LazyVisitsTrendChart } from "./visits-trend-chart-lazy";
 
 function greeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return "صبح بخیر";
   if (hour < 17) return "ظهر بخیر";
   return "شب بخیر";
-}
-
-/** Percentage change between the last two trend points (real, derived data). */
-function trendDelta(series: number[]): number | undefined {
-  if (series.length < 2) return undefined;
-  const previous = series[series.length - 2];
-  const last = series[series.length - 1];
-  if (!previous) return undefined;
-  return ((last - previous) / previous) * 100;
 }
 
 function DashboardSkeleton() {
@@ -44,11 +44,11 @@ function DashboardSkeleton() {
           <Skeleton key={index} className="h-32 rounded-xl" />
         ))}
       </div>
+      <Skeleton className="h-40 rounded-xl" />
       <div className="grid gap-4 lg:grid-cols-3">
         <Skeleton className="h-80 rounded-xl lg:col-span-2" />
         <Skeleton className="h-80 rounded-xl" />
       </div>
-      <Skeleton className="h-72 rounded-xl" />
     </div>
   );
 }
@@ -72,9 +72,9 @@ export function DashboardView() {
     );
   }
 
-  const revenueSeries = data.trend_weeks.map((point) => point.revenue);
-  const monthDelta = trendDelta(revenueSeries);
   const today = new Date();
+  // Bars are scaled against the busiest line so the smallest line stays visible.
+  const busiest = Math.max(1, ...data.lines.map((line) => line.customers));
 
   const columns: Column<DashboardRecentVisit>[] = [
     {
@@ -97,9 +97,20 @@ export function DashboardView() {
     },
     { key: "service", header: "خدمت", render: (row) => row.service_name ?? "—" },
     {
-      key: "price",
-      header: "مبلغ",
-      render: (row) => <span className="font-medium tabular">{formatToman(row.price)}</span>,
+      key: "line",
+      header: "لاین",
+      render: (row) =>
+        row.service_line_name ? (
+          <Badge variant="muted">{row.service_line_name}</Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
+    {
+      key: "expert",
+      header: "کارشناس",
+      hideOnTablet: true,
+      render: (row) => <span className="text-muted-foreground">{row.expert_name ?? "—"}</span>,
     },
     {
       key: "when",
@@ -133,27 +144,20 @@ export function DashboardView() {
         </Badge>
       </div>
 
+      {/* Operational KPIs only — every financial figure lives in /admin/reports. */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="درآمد امروز"
-          value={formatToman(data.today.revenue)}
-          icon={Coins}
-          emphasis
-        />
         <StatCard
           label="خدمات امروز"
           value={formatNumber(data.today.visits)}
           icon={CalendarCheck}
-          hint="خدمت ثبت‌شده"
+          emphasis
+          hint={`${formatNumber(data.today.customers)} مراجع امروز`}
         />
         <StatCard
-          label="درآمد این ماه"
-          value={formatToman(data.month.revenue)}
-          icon={TrendingUp}
-          sparkline={revenueSeries}
-          delta={
-            monthDelta === undefined ? undefined : { value: monthDelta, label: "نسبت به هفتهٔ قبل" }
-          }
+          label="مراجعین امروز"
+          value={formatNumber(data.today.customers)}
+          icon={Users}
+          hint={`کل مشتریان: ${formatNumber(data.customers_total)}`}
         />
         <StatCard
           label="مشتریان جدید"
@@ -162,21 +166,93 @@ export function DashboardView() {
           tone="gold"
           hint="در این ماه"
         />
+        <StatCard
+          label="وظایف امروز"
+          value={formatNumber(data.tasks.due_today)}
+          icon={ListChecks}
+          tone={data.tasks.overdue > 0 ? "destructive" : "info"}
+          hint={
+            data.tasks.overdue > 0
+              ? `${formatNumber(data.tasks.overdue)} وظیفهٔ عقب‌افتاده`
+              : `${formatNumber(data.tasks.done_today)} انجام‌شده`
+          }
+        />
       </div>
+
+      {/* The headline answer: how many patients each service line has. */}
+      <section aria-labelledby="lines-heading" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="lines-heading" className="text-heading">
+              مراجعین هر لاین
+            </h2>
+            <p className="mt-1 text-caption text-muted-foreground">
+              شمار مشتریان ثبت‌شده در هر لاین؛ مشتری می‌تواند در چند لاین باشد.
+            </p>
+          </div>
+          <Link
+            href="/admin/customers"
+            className="flex items-center gap-1 text-caption font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            مدیریت مشتریان
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {data.lines.length === 0 ? (
+          <Card>
+            <CardContent className="py-8 text-center text-caption text-muted-foreground">
+              هنوز لاینی ثبت نشده است.
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {data.lines.map((line) => (
+              <Card key={line.service_line_id} className="overflow-hidden">
+                <CardContent className="space-y-3 pt-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-caption text-muted-foreground">{line.name}</p>
+                      <p className="mt-1 flex items-baseline gap-1.5">
+                        <span className="font-heading text-2xl font-semibold tabular">
+                          {formatNumber(line.customers)}
+                        </span>
+                        <span className="text-[0.6875rem] text-muted-foreground">مراجع</span>
+                      </p>
+                    </div>
+                    <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Sparkles className="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${Math.round((line.customers / busiest) * 100)}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-muted-foreground">
+                    <span>۳۰ روز: {formatNumber(line.visitors)} مراجع</span>
+                    <span>این ماه: {formatNumber(line.visits)} خدمت</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <div>
               <CardTitle>روند ۸ هفتهٔ اخیر</CardTitle>
-              <p className="mt-1 text-caption text-muted-foreground">
-                درآمد و تعداد خدمات انجام‌شده
-              </p>
+              <p className="mt-1 text-caption text-muted-foreground">تعداد خدمات انجام‌شده</p>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <LazyTrendChart points={data.trend_weeks} granularity="weekly" />
-            <TrendLegend />
+          <CardContent>
+            <LazyVisitsTrendChart points={data.trend_weeks} />
           </CardContent>
         </Card>
 
@@ -188,15 +264,7 @@ export function DashboardView() {
             <dl className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-caption text-muted-foreground">
-                  <TrendingUp className="size-4" aria-hidden="true" />
-                  درآمد ماه
-                </dt>
-                <dd className="font-semibold tabular">{formatToman(data.month.revenue)}</dd>
-              </div>
-              <div className="h-px bg-border/70" />
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-caption text-muted-foreground">
-                  <CalendarCheck className="size-4" aria-hidden="true" />
+                  <ClipboardList className="size-4" aria-hidden="true" />
                   خدمات ماه
                 </dt>
                 <dd className="font-semibold tabular">{formatNumber(data.month.visits)}</dd>
@@ -204,20 +272,45 @@ export function DashboardView() {
               <div className="h-px bg-border/70" />
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-caption text-muted-foreground">
-                  <Coins className="size-4" aria-hidden="true" />
-                  میانگین هر خدمت
+                  <Users className="size-4" aria-hidden="true" />
+                  مراجعین ماه
                 </dt>
-                <dd className="font-semibold tabular">{formatToman(data.month.avg_per_visit)}</dd>
+                <dd className="font-semibold tabular">{formatNumber(data.month.customers)}</dd>
               </div>
               <div className="h-px bg-border/70" />
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-caption text-muted-foreground">
-                  <Users className="size-4" aria-hidden="true" />
-                  کل مشتریان
+                  <UserPlus className="size-4" aria-hidden="true" />
+                  مشتریان جدید
                 </dt>
-                <dd className="font-semibold tabular">{formatNumber(data.customers_total)}</dd>
+                <dd className="font-semibold tabular">{formatNumber(data.month.new_customers)}</dd>
+              </div>
+              <div className="h-px bg-border/70" />
+              <div className="flex items-center justify-between gap-3">
+                <dt className="flex items-center gap-2 text-caption text-muted-foreground">
+                  <AlertTriangle className="size-4" aria-hidden="true" />
+                  وظایف عقب‌افتاده
+                </dt>
+                <dd className="font-semibold tabular">{formatNumber(data.tasks.overdue)}</dd>
               </div>
             </dl>
+
+            <div className="rounded-lg border border-border/60 bg-surface-2/50 p-3">
+              <p className="text-[0.6875rem] text-muted-foreground">
+                درآمد، هزینهٔ مصرفی و سود در بخش گزارش‌ها است.
+              </p>
+              <Link
+                href="/admin/reports"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "mt-2 w-full",
+                })}
+              >
+                <DollarSign className="size-4" />
+                گزارش مالی
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>

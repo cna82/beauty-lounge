@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarRange, Coins, FileSpreadsheet, FileText, Receipt, Users, X } from "lucide-react";
+import {
+  Boxes,
+  CalendarRange,
+  Coins,
+  FileSpreadsheet,
+  FileText,
+  PiggyBank,
+  Receipt,
+  Users,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
@@ -68,10 +78,13 @@ export function ReportsOverview() {
   const lineTotals = (lines ?? []).reduce(
     (acc, line) => ({
       revenue: acc.revenue + line.revenue,
+      material_cost: acc.material_cost + line.material_cost,
+      profit: acc.profit + line.profit,
       visits: acc.visits + line.visits,
       customers: acc.customers + line.customers,
+      linked_customers: acc.linked_customers + line.linked_customers,
     }),
-    { revenue: 0, visits: 0, customers: 0 },
+    { revenue: 0, material_cost: 0, profit: 0, visits: 0, customers: 0, linked_customers: 0 },
   );
   const linesWithRevenue = (lines ?? []).filter((line) => line.revenue > 0);
   const shares = linesWithRevenue.map((line) => ({
@@ -93,6 +106,14 @@ export function ReportsOverview() {
       render: (row) => <span className="tabular">{formatNumber(row.customers)}</span>,
     },
     {
+      key: "linked_customers",
+      header: "پرونده در لاین",
+      hideOnTablet: true,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatNumber(row.linked_customers)}</span>
+      ),
+    },
+    {
       key: "visits",
       header: "خدمت",
       render: (row) => <span className="tabular">{formatNumber(row.visits)}</span>,
@@ -101,6 +122,21 @@ export function ReportsOverview() {
       key: "revenue",
       header: "درآمد",
       render: (row) => <span className="font-medium tabular">{formatToman(row.revenue)}</span>,
+    },
+    {
+      key: "material_cost",
+      header: "هزینهٔ مصرفی",
+      hideOnTablet: true,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
+      ),
+    },
+    {
+      key: "profit",
+      header: "سود",
+      render: (row) => (
+        <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
+      ),
     },
   ];
 
@@ -125,6 +161,21 @@ export function ReportsOverview() {
       key: "revenue",
       header: "درآمد",
       render: (row) => <span className="font-medium tabular">{formatToman(row.revenue)}</span>,
+    },
+    {
+      key: "material_cost",
+      header: "هزینهٔ مصرفی",
+      hideOnTablet: true,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
+      ),
+    },
+    {
+      key: "profit",
+      header: "سود",
+      render: (row) => (
+        <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
+      ),
     },
   ];
 
@@ -154,6 +205,21 @@ export function ReportsOverview() {
       key: "revenue",
       header: "درآمد",
       render: (row) => <span className="font-medium tabular">{formatToman(row.revenue)}</span>,
+    },
+    {
+      key: "material_cost",
+      header: "هزینهٔ مصرفی",
+      hideOnTablet: true,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
+      ),
+    },
+    {
+      key: "profit",
+      header: "سود",
+      render: (row) => (
+        <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
+      ),
     },
   ];
 
@@ -192,32 +258,45 @@ export function ReportsOverview() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {summaryLoading || !summary ? (
-          Array.from({ length: 4 }).map((_, index) => (
+          Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-32 rounded-xl" />
           ))
         ) : (
           <>
             <StatCard label="درآمد کل" value={formatToman(summary.revenue)} icon={Coins} emphasis />
             <StatCard
+              label="هزینهٔ مصرفی کل"
+              value={formatToman(summary.material_cost)}
+              icon={Boxes}
+              hint={`میانگین هر خدمت ${formatToman(summary.avg_material_cost)}`}
+            />
+            <StatCard
+              label="سود خالص"
+              value={formatToman(summary.profit)}
+              icon={PiggyBank}
+              tone="success"
+              hint="درآمد منهای هزینهٔ مواد"
+            />
+            <StatCard
               label="تعداد خدمات"
               value={formatNumber(summary.visits)}
               icon={Receipt}
+              tone="info"
               hint={`میانگین ${formatToman(summary.avg_per_visit)}`}
             />
             <StatCard
               label="مشتریان"
               value={formatNumber(summary.customers)}
               icon={Users}
-              tone="info"
+              tone="gold"
               hint={`${formatNumber(summary.new_customers)} مشتری جدید`}
             />
             <StatCard
               label="میانگین هر خدمت"
               value={formatToman(summary.avg_per_visit)}
               icon={CalendarRange}
-              tone="gold"
             />
           </>
         )}
@@ -291,8 +370,13 @@ export function ReportsOverview() {
             {!linesLoading && (lines?.length ?? 0) > 0 ? (
               <div className="flex flex-wrap gap-2 text-caption">
                 <Badge variant="muted">درآمد: {formatToman(lineTotals.revenue)}</Badge>
+                <Badge variant="muted">هزینهٔ مصرفی: {formatToman(lineTotals.material_cost)}</Badge>
+                <Badge variant="muted">سود: {formatToman(lineTotals.profit)}</Badge>
                 <Badge variant="muted">خدمات: {formatNumber(lineTotals.visits)}</Badge>
-                <Badge variant="muted">مشتریان: {formatNumber(lineTotals.customers)}</Badge>
+                <Badge variant="muted">
+                  مشتریان: {formatNumber(lineTotals.customers)} (پرونده‌های لاین:{" "}
+                  {formatNumber(lineTotals.linked_customers)})
+                </Badge>
               </div>
             ) : null}
             <DataTable

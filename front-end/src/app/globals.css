@@ -220,6 +220,15 @@
   --surface-2: oklch(0.968 0.009 134.9);
   --surface-3: oklch(0.942 0.014 134.9);
 
+  /* ---- Emphasis surface (the one highlighted stat/tile) ---- */
+  --emphasis-gradient: linear-gradient(
+    135deg,
+    var(--primary) 0%,
+    color-mix(in oklab, var(--primary) 78%, var(--sage-950)) 55%,
+    color-mix(in oklab, var(--primary) 68%, var(--gold)) 100%
+  );
+  --emphasis-foreground: oklch(1 0 0);
+
   /* ---- Charts ---- */
   --chart-1: var(--sage-600);
   --chart-2: oklch(0.746 0.102 89.9);
@@ -268,77 +277,94 @@
 }
 
 .dark {
-  /* ---- Surfaces ---- */
-  --background: oklch(0.172 0.021 138.8);
-  --foreground: var(--sage-50);
-  --card: oklch(0.21 0.024 137.3);
-  --card-foreground: var(--sage-50);
-  --popover: oklch(0.25 0.028 138.6);
-  --popover-foreground: var(--sage-50);
+  /*
+   * Graphite base, not green. The brand green survives only as the action
+   * colour and in the logo chip; every surface is a neutral charcoal so the
+   * panel stops feeling like a tinted wash. Layers: background (deepest) →
+   * surface-1 → surface-2 → surface-3, with card/popover one step above.
+   */
+  --background: oklch(0.155 0.004 270);
+  --foreground: oklch(0.965 0.002 270);
+  --card: oklch(0.205 0.006 270);
+  --card-foreground: oklch(0.965 0.002 270);
+  --popover: oklch(0.238 0.007 270);
+  --popover-foreground: oklch(0.965 0.002 270);
 
-  /* ---- Brand ---- */
-  --primary: var(--sage-400);
-  --primary-foreground: var(--sage-950);
-  --gold: oklch(0.795 0.1 88.9);
-  --gold-foreground: oklch(0.189 0.026 77.5);
-  --brand: var(--sage-900);
+  /* ---- Brand: soft sage for actions, champagne gold for emphasis ---- */
+  --primary: oklch(0.775 0.062 152);
+  --primary-foreground: oklch(0.185 0.02 152);
+  --gold: oklch(0.805 0.095 88);
+  --gold-foreground: oklch(0.19 0.026 78);
+  --brand: oklch(0.245 0.007 270);
 
   /* ---- Neutrals ---- */
-  --secondary: var(--sage-900);
-  --secondary-foreground: var(--sage-100);
-  --muted: oklch(0.25 0.028 138.6);
-  --muted-foreground: oklch(0.756 0.027 134.3);
-  --accent: oklch(0.309 0.04 138);
-  --accent-foreground: var(--sage-50);
+  --secondary: oklch(0.258 0.008 270);
+  --secondary-foreground: oklch(0.935 0.003 270);
+  --muted: oklch(0.238 0.007 270);
+  --muted-foreground: oklch(0.735 0.007 270);
+  --accent: oklch(0.292 0.009 270);
+  --accent-foreground: oklch(0.975 0.002 270);
 
   /* ---- Semantic ---- */
-  --success: oklch(0.742 0.099 160.9);
-  --success-foreground: oklch(0.16 0.04 160.9);
-  --warning: oklch(0.786 0.117 80.5);
-  --warning-foreground: oklch(0.2 0.04 80.5);
-  --info: oklch(0.745 0.063 221.5);
-  --info-foreground: oklch(0.16 0.03 221.5);
-  --destructive: oklch(0.717 0.145 15.1);
-  --destructive-foreground: oklch(0.18 0.04 15.1);
-  --rose: oklch(0.717 0.145 15.1);
+  --success: oklch(0.765 0.098 160);
+  --success-foreground: oklch(0.17 0.04 160);
+  --warning: oklch(0.812 0.108 80);
+  --warning-foreground: oklch(0.2 0.04 80);
+  --info: oklch(0.748 0.07 232);
+  --info-foreground: oklch(0.17 0.03 232);
+  --destructive: oklch(0.705 0.15 22);
+  --destructive-foreground: oklch(0.18 0.04 22);
+  --rose: oklch(0.705 0.15 18);
 
   /* ---- Lines ---- */
-  --border: oklch(0.321 0.031 139.4);
-  --input: oklch(0.361 0.036 135.9);
-  --ring: var(--sage-400);
+  --border: oklch(0.3 0.008 270);
+  --input: oklch(0.345 0.009 270);
+  --ring: oklch(0.62 0.05 152);
 
   /* ---- Layered surfaces ---- */
-  --surface-1: oklch(0.192 0.03 129.2);
-  --surface-2: oklch(0.234 0.027 136.3);
-  --surface-3: oklch(0.273 0.034 134.9);
+  --surface-1: oklch(0.185 0.005 270);
+  --surface-2: oklch(0.218 0.006 270);
+  --surface-3: oklch(0.25 0.007 270);
 
-  /* ---- Charts ---- */
-  --chart-1: var(--sage-400);
-  --chart-2: oklch(0.795 0.1 88.9);
-  --chart-3: oklch(0.717 0.145 15.1);
-  --chart-4: oklch(0.72 0.075 172.5);
-  --chart-5: oklch(0.75 0.08 35.6);
-  --chart-6: var(--sage-300);
+  /*
+   * Emphasis surface: on a graphite panel a light mint block glares, so the
+   * highlighted tile is a deep sage-to-charcoal gradient with light text.
+   */
+  --emphasis-gradient: linear-gradient(
+    135deg,
+    oklch(0.36 0.05 155) 0%,
+    oklch(0.235 0.01 270) 58%,
+    oklch(0.3 0.035 88) 100%
+  );
+  --emphasis-foreground: oklch(0.975 0.002 270);
 
-  /* ---- Sidebar: deepest green ---- */
-  --sidebar: oklch(0.15 0.021 138.8);
-  --sidebar-foreground: var(--sage-50);
-  --sidebar-muted-foreground: var(--sage-400);
-  --sidebar-primary: oklch(0.795 0.1 88.9);
-  --sidebar-primary-foreground: oklch(0.189 0.026 77.5);
-  --sidebar-accent: oklch(0.265 0.043 137.2);
-  --sidebar-accent-foreground: var(--sage-50);
-  --sidebar-border: oklch(0.31 0.038 138);
-  --sidebar-ring: oklch(0.795 0.1 88.9);
+  /* ---- Charts: six distinguishable hues, not one green family ---- */
+  --chart-1: oklch(0.775 0.062 152);
+  --chart-2: oklch(0.805 0.095 88);
+  --chart-3: oklch(0.705 0.15 18);
+  --chart-4: oklch(0.752 0.072 196);
+  --chart-5: oklch(0.72 0.08 298);
+  --chart-6: oklch(0.76 0.055 240);
+
+  /* ---- Sidebar: graphite rail, gold active indicator ---- */
+  --sidebar: oklch(0.185 0.005 270);
+  --sidebar-foreground: oklch(0.94 0.003 270);
+  --sidebar-muted-foreground: oklch(0.66 0.007 270);
+  --sidebar-primary: oklch(0.805 0.095 88);
+  --sidebar-primary-foreground: oklch(0.19 0.026 78);
+  --sidebar-accent: oklch(0.245 0.008 270);
+  --sidebar-accent-foreground: oklch(0.98 0.002 270);
+  --sidebar-border: oklch(0.285 0.008 270);
+  --sidebar-ring: oklch(0.805 0.095 88);
 
   /* ---- Elevation ---- */
-  --elevation-2xs: 0 1px 1px 0 rgb(0 0 0 / 0.4);
-  --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 0.45);
-  --elevation-soft: 0 1px 2px -1px rgb(0 0 0 / 0.5), 0 1px 3px 0 rgb(0 0 0 / 0.35);
-  --elevation-elevated: 0 10px 26px -16px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.5);
-  --elevation-floating: 0 28px 60px -24px rgb(0 0 0 / 0.8), 0 10px 24px -14px rgb(0 0 0 / 0.6);
+  --elevation-2xs: 0 1px 1px 0 rgb(0 0 0 / 0.45);
+  --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --elevation-soft: 0 1px 2px -1px rgb(0 0 0 / 0.55), 0 1px 3px 0 rgb(0 0 0 / 0.4);
+  --elevation-elevated: 0 12px 28px -18px rgb(0 0 0 / 0.75), 0 2px 8px -2px rgb(0 0 0 / 0.55);
+  --elevation-floating: 0 30px 64px -26px rgb(0 0 0 / 0.85), 0 12px 28px -16px rgb(0 0 0 / 0.65);
   --elevation-brand:
-    0 14px 30px -16px oklch(0.729 0.047 139 / 0.4), 0 5px 12px -7px oklch(0.729 0.047 139 / 0.24);
+    0 14px 30px -16px oklch(0.775 0.062 152 / 0.28), 0 5px 12px -7px oklch(0.775 0.062 152 / 0.18);
 
   color-scheme: dark;
 }
@@ -421,6 +447,21 @@
 /* 1px hairline that stays crisp on any background. */
 @utility hairline {
   box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* The single highlighted tile on a page (theme-aware: bright in light mode,
+ * deep sage in dark mode) plus its supporting text/chip shades. */
+@utility emphasis-surface {
+  background-image: var(--emphasis-gradient);
+  color: var(--emphasis-foreground);
+}
+
+@utility emphasis-muted {
+  color: color-mix(in oklab, var(--emphasis-foreground) 74%, transparent);
+}
+
+@utility emphasis-chip {
+  background-color: color-mix(in oklab, var(--emphasis-foreground) 14%, transparent);
 }
 
 /* Brand gradients — sparing, never a decorative wash. */

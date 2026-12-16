@@ -8,6 +8,12 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NativeSelect } from "@/components/native-select";
 import { SearchInput } from "@/components/list/search-input";
+import {
+  DateRangeFilter,
+  presetRange,
+  type DateRange,
+  type DateRangePreset,
+} from "@/components/list/date-range-filter";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type Column } from "@/components/data-table";
 import { Pagination } from "@/components/pagination";
@@ -22,6 +28,8 @@ export function VisitsPanel() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [lineId, setLineId] = useState(0);
+  const [preset, setPreset] = useState<DateRangePreset>("month");
+  const [range, setRange] = useState<DateRange>(() => presetRange("month", { from: "", to: "" }));
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: lines } = useServiceLines();
@@ -30,9 +38,17 @@ export function VisitsPanel() {
     per_page: 10,
     search: debouncedSearch || undefined,
     service_line_id: lineId || undefined,
+    from: range.from || undefined,
+    to: range.to || undefined,
   });
   const remove = useDeleteVisit();
   const [deleting, setDeleting] = useState<Visit | null>(null);
+
+  function pickPreset(next: DateRangePreset) {
+    setPreset(next);
+    if (next !== "custom") setRange(presetRange(next, range));
+    setPage(1);
+  }
 
   const columns: Column<Visit>[] = [
     {
@@ -74,8 +90,23 @@ export function VisitsPanel() {
     },
     {
       key: "price",
-      header: "قیمت",
+      header: "دریافتی",
       render: (row) => <span className="font-medium tabular">{formatToman(row.price)}</span>,
+    },
+    {
+      key: "material_cost",
+      header: "هزینهٔ مصرفی",
+      hideOnTablet: true,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
+      ),
+    },
+    {
+      key: "profit",
+      header: "سود",
+      render: (row) => (
+        <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
+      ),
     },
     {
       key: "performed_at",
@@ -140,6 +171,16 @@ export function VisitsPanel() {
         }
       />
 
+      <DateRangeFilter
+        preset={preset}
+        onPresetChange={pickPreset}
+        value={range}
+        onChange={(next) => {
+          setRange(next);
+          setPage(1);
+        }}
+      />
+
       <DataTable
         densityToggle
         title="فهرست خدمات"
@@ -177,7 +218,7 @@ export function VisitsPanel() {
         error={isError}
         onRetry={() => refetch()}
         rowKey={(row) => row.id}
-        emptyMessage="خدمتی ثبت نشده است."
+        emptyMessage="در این بازه خدمتی ثبت نشده است."
       />
 
       {data ? (

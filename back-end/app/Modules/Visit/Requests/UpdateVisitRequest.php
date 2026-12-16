@@ -21,6 +21,7 @@ class UpdateVisitRequest extends FormRequest
             'service_id' => ['sometimes', 'required', 'integer', 'exists:services,id'],
             'expert_id' => ['nullable', 'integer', 'exists:users,id'],
             'price' => ['sometimes', 'required', 'integer', 'min:0'],
+            'material_cost' => ['nullable', 'integer', 'min:0'],
             'performed_at' => ['sometimes', 'required', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

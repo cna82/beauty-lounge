@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
+  ListChecks,
   Settings,
   Sparkles,
   UserRound,
@@ -40,12 +41,23 @@ export const adminNavSections: NavSection[] = [
     id: "operations",
     label: "عملیات",
     items: [
-      { href: "/admin/appointments", label: "نوبت‌ها", icon: CalendarDays, keywords: "تقویم رزرو" },
+      {
+        href: "/admin/appointments",
+        label: "نوبت‌ها",
+        icon: CalendarDays,
+        keywords: "تقویم رزرو",
+      },
+      {
+        href: "/admin/tasks",
+        label: "وظایف روزانه",
+        icon: ListChecks,
+        keywords: "وظیفه کارشناس ارسال تسک",
+      },
       {
         href: "/admin/visits",
         label: "خدمات انجام‌شده",
         icon: ClipboardList,
-        keywords: "ویزیت خدمات",
+        keywords: "ویزیت خدمات هزینه مصرفی مواد",
       },
       {
         href: "/admin/scheduling",

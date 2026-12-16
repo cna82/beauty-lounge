@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Coins, Receipt, UserPlus, Users, X } from "lucide-react";
+import { Boxes, Coins, PiggyBank, Receipt, UserPlus, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
@@ -40,11 +40,13 @@ export function ExpertsByLine() {
   const totals = (experts ?? []).reduce(
     (acc, expert) => ({
       revenue: acc.revenue + expert.revenue,
+      material_cost: acc.material_cost + expert.material_cost,
+      profit: acc.profit + expert.profit,
       visits: acc.visits + expert.visits,
       customers: acc.customers + expert.customers,
       new_customers: acc.new_customers + expert.new_customers,
     }),
-    { revenue: 0, visits: 0, customers: 0, new_customers: 0 },
+    { revenue: 0, material_cost: 0, profit: 0, visits: 0, customers: 0, new_customers: 0 },
   );
 
   const columns: Column<ExpertReport>[] = [
@@ -73,6 +75,21 @@ export function ExpertsByLine() {
       key: "revenue",
       header: "درآمد",
       render: (row) => <span className="font-medium tabular">{formatToman(row.revenue)}</span>,
+    },
+    {
+      key: "material_cost",
+      header: "هزینهٔ مصرفی",
+      hideOnTablet: true,
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
+      ),
+    },
+    {
+      key: "profit",
+      header: "سود",
+      render: (row) => (
+        <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
+      ),
     },
   ];
 
@@ -143,8 +160,10 @@ export function ExpertsByLine() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="درآمد کل" value={formatToman(totals.revenue)} icon={Coins} emphasis />
+        <StatCard label="هزینهٔ مصرفی" value={formatToman(totals.material_cost)} icon={Boxes} />
+        <StatCard label="سود" value={formatToman(totals.profit)} icon={PiggyBank} tone="success" />
         <StatCard label="خدمات انجام‌شده" value={formatNumber(totals.visits)} icon={Receipt} />
         <StatCard label="مشتریان" value={formatNumber(totals.customers)} icon={Users} tone="info" />
         <StatCard

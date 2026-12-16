@@ -157,13 +157,25 @@ export function CustomersPanel() {
     },
     {
       key: "line",
-      header: "لاین",
-      render: (row) =>
-        row.service_line?.name ? (
-          <Badge variant="muted">{row.service_line.name}</Badge>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
+      header: "لاین‌ها",
+      render: (row) => {
+        const lines = row.service_lines ?? [];
+
+        if (!lines.length) {
+          return <span className="text-muted-foreground">—</span>;
+        }
+
+        return (
+          <div className="flex flex-wrap gap-1">
+            {lines.slice(0, 2).map((line) => (
+              <Badge key={line.id} variant="muted">
+                {line.name}
+              </Badge>
+            ))}
+            {lines.length > 2 ? <Badge variant="muted">+{lines.length - 2}</Badge> : null}
+          </div>
+        );
+      },
     },
     {
       key: "phone",

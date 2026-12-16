@@ -7,7 +7,12 @@ export type Visit = {
   service_id: number | null;
   service: { id: number; name: string } | null;
   service_line: { id: number; name: string } | null;
+  /** What the customer was charged for this visit (Toman). */
   price: number;
+  /** Materials/consumables used during this visit (Toman). */
+  material_cost: number;
+  /** price - material_cost, computed by the API. */
+  profit: number;
   performed_at: string;
   notes: string | null;
 };
@@ -27,6 +32,7 @@ export type VisitPayload = {
   service_id: number;
   expert_id?: number | null;
   price?: number;
+  material_cost?: number;
   performed_at: string;
   notes?: string | null;
 };

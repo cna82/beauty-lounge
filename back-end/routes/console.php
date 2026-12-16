@@ -13,3 +13,9 @@ Artisan::command('inspire', function () {
 Schedule::command('notifications:contract-expiry')
     ->dailyAt('08:00')
     ->timezone('Asia/Tehran');
+
+// Materialise today's occurrences of every recurring task so the experts get
+// their daily list without the manager doing anything.
+Schedule::command('tasks:generate-occurrences')
+    ->dailyAt('00:05')
+    ->timezone('Asia/Tehran');

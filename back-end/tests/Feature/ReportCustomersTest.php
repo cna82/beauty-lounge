@@ -21,12 +21,15 @@ class ReportCustomersTest extends TestCase
 
     private function makeCustomer(int $fileNumber, string $first, string $last, int $lineId): Customer
     {
-        return Customer::query()->create([
+        $customer = Customer::query()->create([
             'file_number' => $fileNumber,
             'first_name' => $first,
             'last_name' => $last,
-            'service_line_id' => $lineId,
         ]);
+
+        $customer->serviceLines()->attach($lineId);
+
+        return $customer;
     }
 
     public function test_customer_report_returns_rows_and_summary(): void

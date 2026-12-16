@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 export const customerSchema = z.object({
-  file_number: z.string().regex(/^\d*$/, "شمارهٔ پرونده باید عدد باشد.").optional(),
+  file_number: z
+    .string()
+    .min(1, "شمارهٔ پرونده الزامی است.")
+    .regex(/^\d+$/, "شمارهٔ پرونده باید عدد باشد."),
   first_name: z.string().min(1, "نام الزامی است."),
   last_name: z.string().min(1, "نام خانوادگی الزامی است."),
   national_id: z
@@ -11,7 +14,7 @@ export const customerSchema = z.object({
   father_name: z.string().optional(),
   address: z.string().optional(),
   birth_date: z.string().optional(),
-  service_line_id: z.number().int().min(1, "انتخاب لاین مشتری الزامی است."),
+  service_line_ids: z.array(z.number().int()).min(1, "حداقل یک لاین را انتخاب کنید."),
   referrer: z.string().optional(),
   notes: z.string().optional(),
   phones: z.array(

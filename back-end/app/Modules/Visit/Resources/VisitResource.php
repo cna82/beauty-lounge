@@ -40,6 +40,8 @@ class VisitResource extends JsonResource
                 'name' => $this->serviceLine->name,
             ] : null),
             'price' => $this->price,
+            'material_cost' => $this->material_cost,
+            'profit' => $this->price - $this->material_cost,
             'performed_at' => CarbonImmutable::parse((string) $this->performed_at)->toIso8601String(),
             'notes' => $this->notes,
         ];

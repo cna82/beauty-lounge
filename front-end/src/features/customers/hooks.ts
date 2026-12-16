@@ -7,6 +7,7 @@ import {
   createCustomer,
   deleteCustomer,
   getCustomer,
+  getNextFileNumber,
   listCustomers,
   updateCustomer,
   type CustomerListParams,
@@ -16,7 +17,18 @@ import type { CustomerPayload } from "./types";
 export const customerKeys = {
   list: (params: CustomerListParams) => ["customers", params] as const,
   detail: (id: number) => ["customers", "detail", id] as const,
+  nextFileNumber: ["customers", "next-file-number"] as const,
 };
+
+/** Suggested file number for a new customer (not reserved). */
+export function useNextFileNumber(enabled = true) {
+  return useQuery({
+    queryKey: customerKeys.nextFileNumber,
+    queryFn: () => getNextFileNumber(),
+    enabled,
+    staleTime: 0,
+  });
+}
 
 export function useCustomers(params: CustomerListParams) {
   return useQuery({

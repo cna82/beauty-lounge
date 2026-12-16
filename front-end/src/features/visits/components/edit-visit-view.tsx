@@ -69,6 +69,8 @@ export function EditVisitView() {
           { label: "خدمت", value: data.service?.name ?? "—" },
           { label: "کارشناس", value: data.expert?.name ?? "—" },
           { label: "مبلغ", value: formatToman(data.price) },
+          { label: "هزینهٔ مصرفی", value: formatToman(data.material_cost) },
+          { label: "سود", value: formatToman(data.profit) },
           { label: "زمان انجام", value: formatJalaliDateTime(data.performed_at) },
           { label: "لاین", value: data.service_line?.name ?? "—" },
         ]}

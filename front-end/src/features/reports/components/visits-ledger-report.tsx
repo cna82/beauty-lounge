@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Coins, FileSpreadsheet, FileText, Receipt, Search, Users, X } from "lucide-react";
+import {
+  Boxes,
+  Coins,
+  FileSpreadsheet,
+  FileText,
+  PiggyBank,
+  Receipt,
+  Users,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
@@ -10,20 +19,29 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NativeSelect } from "@/components/native-select";
 import { DataTable, type Column } from "@/components/data-table";
-import { JalaliDatePicker } from "@/components/jalali-date-picker";
 import { Pagination } from "@/components/pagination";
 import { ErrorState } from "@/components/states/error-state";
+import {
+  DateRangeFilter,
+  presetRange,
+  type DateRange,
+  type DateRangePreset,
+} from "@/components/list/date-range-filter";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useServiceLines, useServices } from "@/features/services/hooks";
 import { formatJalaliDate, formatNumber, formatToman } from "@/lib/format";
 import { downloadReport } from "../api";
-import { useReportCustomers } from "../hooks";
-import type { CustomerReportRow } from "../types";
+import { useVisitLedger } from "../hooks";
+import type { VisitLedgerRow } from "../types";
 
-export function CustomersReport() {
+/**
+ * The income ledger: every performed visit with what the customer paid, the
+ * materials consumed and the resulting profit.
+ */
+export function VisitsLedgerReport() {
   const [page, setPage] = useState(1);
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [preset, setPreset] = useState<DateRangePreset>("month");
+  const [range, setRange] = useState<DateRange>(() => presetRange("month", { from: "", to: "" }));
   const [lineId, setLineId] = useState(0);
   const [serviceId, setServiceId] = useState(0);
   const [search, setSearch] = useState("");
@@ -38,18 +56,27 @@ export function CustomersReport() {
   const params = {
     page,
     per_page: 12,
-    from: from || undefined,
-    to: to || undefined,
+    from: range.from || undefined,
+    to: range.to || undefined,
     service_line_id: lineId || undefined,
     service_id: serviceId || undefined,
     search: debouncedSearch || undefined,
   };
 
-  const { data, isLoading, isError, refetch } = useReportCustomers(params);
+  const { data, isLoading, isError, refetch } = useVisitLedger(params);
   const summary = data?.summary;
-  const hasFilters = Boolean(from || to || lineId || serviceId || search);
 
-  const columns: Column<CustomerReportRow>[] = [
+  const exportParams = {
+    from: range.from,
+    to: range.to,
+    service_line_id: lineId || undefined,
+    service_id: serviceId || undefined,
+    search: debouncedSearch || undefined,
+  };
+
+  const hasFilters = Boolean(lineId || serviceId || search);
+
+  const columns: Column<VisitLedgerRow>[] = [
     {
       key: "customer",
       header: "مشتری",
@@ -82,12 +109,27 @@ export function CustomersReport() {
     },
     {
       key: "price",
-      header: "مبلغ",
+      header: "دریافتی",
       render: (row) => <span className="font-medium tabular">{formatToman(row.price)}</span>,
+    },
+    {
+      key: "material_cost",
+      header: "هزینهٔ مصرفی",
+      render: (row) => (
+        <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
+      ),
+    },
+    {
+      key: "profit",
+      header: "سود",
+      render: (row) => (
+        <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
+      ),
     },
     {
       key: "date",
       header: "تاریخ",
+      hideOnTablet: true,
       render: (row) => (
         <span className="text-muted-foreground tabular">
           {formatJalaliDate(row.performed_at, { dateStyle: "short" })}
@@ -100,20 +142,12 @@ export function CustomersReport() {
     <div className="space-y-5">
       <Card className="overflow-visible">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle>فیلترها</CardTitle>
+          <CardTitle>بازه و فیلترها</CardTitle>
           <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                downloadReport("customers", "csv", {
-                  from,
-                  to,
-                  service_line_id: lineId || undefined,
-                  service_id: serviceId || undefined,
-                  search: search || undefined,
-                })
-              }
+              onClick={() => downloadReport("visits", "csv", exportParams)}
             >
               <FileText className="size-4" />
               CSV
@@ -121,86 +155,67 @@ export function CustomersReport() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                downloadReport("customers", "xlsx", {
-                  from,
-                  to,
-                  service_line_id: lineId || undefined,
-                  service_id: serviceId || undefined,
-                  search: search || undefined,
-                })
-              }
+              onClick={() => downloadReport("visits", "xlsx", exportParams)}
             >
               <FileSpreadsheet className="size-4" />
               Excel
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-end gap-3">
-          <div className="w-40 space-y-1.5">
-            <span className="text-caption text-muted-foreground">از تاریخ</span>
-            <JalaliDatePicker
-              value={from}
-              onChange={(value) => {
-                setFrom(value);
-                setPage(1);
-              }}
-            />
-          </div>
-          <div className="w-40 space-y-1.5">
-            <span className="text-caption text-muted-foreground">تا تاریخ</span>
-            <JalaliDatePicker
-              value={to}
-              onChange={(value) => {
-                setTo(value);
-                setPage(1);
-              }}
-            />
-          </div>
-          <div className="w-40 space-y-1.5">
-            <span className="text-caption text-muted-foreground">لاین</span>
-            <NativeSelect
-              aria-label="فیلتر لاین"
-              value={lineId}
-              onChange={(event) => {
-                setLineId(Number(event.target.value));
-                setServiceId(0);
-                setPage(1);
-              }}
-            >
-              <option value={0}>همهٔ لاین‌ها</option>
-              {(lines ?? []).map((line) => (
-                <option key={line.id} value={line.id}>
-                  {line.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="w-44 space-y-1.5">
-            <span className="text-caption text-muted-foreground">خدمت</span>
-            <NativeSelect
-              aria-label="فیلتر خدمت"
-              value={serviceId}
-              onChange={(event) => {
-                setServiceId(Number(event.target.value));
-                setPage(1);
-              }}
-            >
-              <option value={0}>همهٔ خدمات</option>
-              {(servicesData?.data ?? []).map((service) => (
-                <option key={service.id} value={service.id}>
-                  {service.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="min-w-48 flex-1 space-y-1.5">
-            <span className="text-caption text-muted-foreground">جستجوی مشتری</span>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
+        <CardContent className="space-y-3">
+          <DateRangeFilter
+            preset={preset}
+            onPresetChange={(next) => {
+              setPreset(next);
+              if (next !== "custom") setRange(presetRange(next, range));
+              setPage(1);
+            }}
+            value={range}
+            onChange={(next) => {
+              setRange(next);
+              setPage(1);
+            }}
+          />
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-44 space-y-1.5">
+              <span className="text-caption text-muted-foreground">لاین</span>
+              <NativeSelect
+                aria-label="فیلتر لاین"
+                value={lineId}
+                onChange={(event) => {
+                  setLineId(Number(event.target.value));
+                  setServiceId(0);
+                  setPage(1);
+                }}
+              >
+                <option value={0}>همهٔ لاین‌ها</option>
+                {(lines ?? []).map((line) => (
+                  <option key={line.id} value={line.id}>
+                    {line.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="w-48 space-y-1.5">
+              <span className="text-caption text-muted-foreground">خدمت</span>
+              <NativeSelect
+                aria-label="فیلتر خدمت"
+                value={serviceId}
+                onChange={(event) => {
+                  setServiceId(Number(event.target.value));
+                  setPage(1);
+                }}
+              >
+                <option value={0}>همهٔ خدمات</option>
+                {(servicesData?.data ?? []).map((service) => (
+                  <option key={service.id} value={service.id}>
+                    {service.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="min-w-48 flex-1 space-y-1.5">
+              <span className="text-caption text-muted-foreground">جستجوی مشتری</span>
               <Input
                 value={search}
                 onChange={(event) => {
@@ -208,39 +223,43 @@ export function CustomersReport() {
                   setPage(1);
                 }}
                 placeholder="نام یا شمارهٔ پرونده…"
-                className="ps-9"
               />
             </div>
+            {hasFilters ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground"
+                onClick={() => {
+                  setLineId(0);
+                  setServiceId(0);
+                  setSearch("");
+                  setPage(1);
+                }}
+              >
+                <X className="size-4" />
+                پاک کردن
+              </Button>
+            ) : null}
           </div>
-          {hasFilters ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground"
-              onClick={() => {
-                setFrom("");
-                setTo("");
-                setLineId(0);
-                setServiceId(0);
-                setSearch("");
-                setPage(1);
-              }}
-            >
-              <X className="size-4" />
-              پاک کردن
-            </Button>
-          ) : null}
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {isLoading || !summary ? (
-          Array.from({ length: 3 }).map((_, index) => (
+          Array.from({ length: 5 }).map((_, index) => (
             <Skeleton key={index} className="h-28 rounded-xl" />
           ))
         ) : (
           <>
             <StatCard label="درآمد کل" value={formatToman(summary.revenue)} icon={Coins} emphasis />
+            <StatCard label="هزینهٔ مصرفی" value={formatToman(summary.material_cost)} icon={Boxes} />
+            <StatCard
+              label="سود"
+              value={formatToman(summary.profit)}
+              icon={PiggyBank}
+              tone="success"
+            />
             <StatCard
               label="تعداد خدمات"
               value={formatNumber(summary.visits)}
@@ -260,7 +279,7 @@ export function CustomersReport() {
       {isError ? (
         <ErrorState
           title="بارگذاری ناموفق"
-          description="دریافت گزارش مشتریان با مشکل مواجه شد."
+          description="دریافت دفتر مراجعات با مشکل مواجه شد."
           action={
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               تلاش دوباره
@@ -276,7 +295,7 @@ export function CustomersReport() {
               loading={isLoading}
               rowKey={(row) => row.id}
               stickyHeader={false}
-              emptyMessage="داده‌ای برای این بازه نیست."
+              emptyMessage="در این بازه مراجعه‌ای ثبت نشده است."
             />
           </CardContent>
         </Card>

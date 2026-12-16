@@ -1,11 +1,11 @@
 "use client";
 
-import { BarChart3, Stethoscope, Users } from "lucide-react";
+import { BarChart3, Receipt, Stethoscope } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/page-header";
-import { CustomersReport } from "./customers-report";
 import { ExpertsByLine } from "./experts-by-line";
 import { ReportsOverview } from "./reports-overview";
+import { VisitsLedgerReport } from "./visits-ledger-report";
 
 export function ReportsPanel() {
   return (
@@ -13,18 +13,18 @@ export function ReportsPanel() {
       <PageHeader
         breadcrumbs={[{ label: "پنل مدیریت", href: "/admin" }, { label: "گزارش‌ها" }]}
         title="گزارش‌ها"
-        description="درآمد، مشتریان و عملکرد کارشناسان — با بازهٔ تاریخ، لاین و خدمات"
+        description="درآمد، هزینهٔ مصرفی، سود، مشتریان و عملکرد کارشناسان — با بازهٔ تاریخ، لاین و خدمات"
       />
 
       <Tabs defaultValue="overview">
-        <TabsList className="max-w-full overflow-x-auto">
+        <TabsList className="w-full max-w-full overflow-x-auto">
           <TabsTrigger value="overview">
             <BarChart3 className="size-4" />
             نمای کلی
           </TabsTrigger>
-          <TabsTrigger value="customers">
-            <Users className="size-4" />
-            مشتریان
+          <TabsTrigger value="visits">
+            <Receipt className="size-4" />
+            دفتر مراجعات
           </TabsTrigger>
           <TabsTrigger value="experts">
             <Stethoscope className="size-4" />
@@ -35,8 +35,8 @@ export function ReportsPanel() {
         <TabsContent value="overview">
           <ReportsOverview />
         </TabsContent>
-        <TabsContent value="customers">
-          <CustomersReport />
+        <TabsContent value="visits">
+          <VisitsLedgerReport />
         </TabsContent>
         <TabsContent value="experts">
           <ExpertsByLine />

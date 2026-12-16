@@ -137,7 +137,9 @@ export function DataTable<T>({
       <div className="hidden overflow-hidden rounded-xl bg-card shadow-soft ring-1 ring-foreground/[0.07] sm:block dark:ring-foreground/10">
         <Table
           containerClassName={
-            stickyHeader ? "max-h-[min(72svh,46rem)] overflow-y-auto overscroll-contain" : undefined
+            stickyHeader
+              ? "max-h-[min(72svh,46rem)] overflow-x-auto overflow-y-auto overscroll-contain"
+              : "overflow-x-auto"
           }
         >
           <TableHeader>

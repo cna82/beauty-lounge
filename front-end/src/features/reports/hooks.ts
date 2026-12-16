@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getCustomersReport, getExperts, getLines, getServices, getSummary, getTrend } from "./api";
-import type { CustomerReportParams, ExpertReportParams, Granularity, RangeParams } from "./types";
+import { getExperts, getLines, getServices, getSummary, getTrend, getVisitLedger } from "./api";
+import type { ExpertReportParams, Granularity, RangeParams, VisitLedgerParams } from "./types";
 
 export const reportKeys = {
   summary: (params: RangeParams) => ["reports", "summary", params] as const,
@@ -12,7 +12,7 @@ export const reportKeys = {
   services: (params: RangeParams & { service_line_id?: number }) =>
     ["reports", "services", params] as const,
   experts: (params: ExpertReportParams) => ["reports", "experts", params] as const,
-  customers: (params: CustomerReportParams) => ["reports", "customers", params] as const,
+  visits: (params: VisitLedgerParams) => ["reports", "visits", params] as const,
 };
 
 export function useReportSummary(params: RangeParams) {
@@ -35,9 +35,9 @@ export function useReportExperts(params: ExpertReportParams) {
   return useQuery({ queryKey: reportKeys.experts(params), queryFn: () => getExperts(params) });
 }
 
-export function useReportCustomers(params: CustomerReportParams) {
+export function useVisitLedger(params: VisitLedgerParams) {
   return useQuery({
-    queryKey: reportKeys.customers(params),
-    queryFn: () => getCustomersReport(params),
+    queryKey: reportKeys.visits(params),
+    queryFn: () => getVisitLedger(params),
   });
 }

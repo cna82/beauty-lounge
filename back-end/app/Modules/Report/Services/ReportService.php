@@ -19,24 +19,31 @@ class ReportService
     }
 
     /**
+     * Financial summary. `material_cost` is what the clinic spent on
+     * materials/consumables, `profit` is revenue minus that cost.
+     *
      * @return array<string, int>
      */
     public function summary(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $row = (array) DB::table('visits')
             ->whereBetween('performed_at', [$from, $to])
-            ->selectRaw('coalesce(sum(price), 0) as revenue, count(*) as visits, count(distinct customer_id) as customers')
+            ->selectRaw('coalesce(sum(price), 0) as revenue, coalesce(sum(material_cost), 0) as material_cost, count(*) as visits, count(distinct customer_id) as customers')
             ->first();
 
         $revenue = (int) ($row['revenue'] ?? 0);
+        $materialCost = (int) ($row['material_cost'] ?? 0);
         $visits = (int) ($row['visits'] ?? 0);
 
         return [
             'revenue' => $revenue,
+            'material_cost' => $materialCost,
+            'profit' => $revenue - $materialCost,
             'visits' => $visits,
             'customers' => (int) ($row['customers'] ?? 0),
             'new_customers' => DB::table('customers')->whereBetween('created_at', [$from, $to])->count(),
             'avg_per_visit' => $visits > 0 ? (int) round($revenue / $visits) : 0,
+            'avg_material_cost' => $visits > 0 ? (int) round($materialCost / $visits) : 0,
         ];
     }
 
@@ -47,14 +54,15 @@ class ReportService
     {
         $rows = DB::table('visits')
             ->whereBetween('performed_at', [$from, $to])
-            ->get(['performed_at', 'price']);
+            ->get(['performed_at', 'price', 'material_cost']);
 
         $buckets = [];
         foreach ($rows as $row) {
             $data = (array) $row;
             $key = $this->bucketKey(CarbonImmutable::parse((string) $data['performed_at']), $granularity);
-            $buckets[$key] ??= ['revenue' => 0, 'visits' => 0];
+            $buckets[$key] ??= ['revenue' => 0, 'material_cost' => 0, 'visits' => 0];
             $buckets[$key]['revenue'] += (int) $data['price'];
+            $buckets[$key]['material_cost'] += (int) $data['material_cost'];
             $buckets[$key]['visits']++;
         }
 
@@ -62,9 +70,13 @@ class ReportService
         $cursor = $this->bucketStart($from, $granularity);
         while ($cursor <= $to) {
             $key = $cursor->toDateString();
+            $revenue = $buckets[$key]['revenue'] ?? 0;
+            $materialCost = $buckets[$key]['material_cost'] ?? 0;
             $points[] = [
                 'period' => $key,
-                'revenue' => $buckets[$key]['revenue'] ?? 0,
+                'revenue' => $revenue,
+                'material_cost' => $materialCost,
+                'profit' => $revenue - $materialCost,
                 'visits' => $buckets[$key]['visits'] ?? 0,
             ];
             $cursor = $this->nextBucket($cursor, $granularity);
@@ -74,29 +86,72 @@ class ReportService
     }
 
     /**
+     * Per-line money and activity for a range.
+     *
      * @return array<int, array<string, mixed>>
      */
     public function lines(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $rows = DB::table('visits')
             ->whereBetween('performed_at', [$from, $to])
-            ->selectRaw('service_line_id, coalesce(sum(price), 0) as revenue, count(*) as visits, count(distinct customer_id) as customers')
+            ->selectRaw('service_line_id, coalesce(sum(price), 0) as revenue, coalesce(sum(material_cost), 0) as material_cost, count(*) as visits, count(distinct customer_id) as customers')
             ->groupBy('service_line_id')
             ->get();
 
         $names = DB::table('service_lines')->pluck('name', 'id');
+        $activeNames = DB::table('service_lines')->where('is_active', true)->pluck('name', 'id');
+        $linked = $this->linkedCustomerCounts();
 
-        return collect($rows)->map(function ($row) use ($names): array {
+        $rows = collect($rows)->map(function ($row) use ($names, $linked): array {
             $data = (array) $row;
+            $revenue = (int) $data['revenue'];
+            $materialCost = (int) $data['material_cost'];
 
             return [
                 'service_line_id' => $data['service_line_id'],
                 'name' => $data['service_line_id'] ? ($names[$data['service_line_id']] ?? 'بدون لاین') : 'بدون لاین',
-                'revenue' => (int) $data['revenue'],
+                'revenue' => $revenue,
+                'material_cost' => $materialCost,
+                'profit' => $revenue - $materialCost,
                 'visits' => (int) $data['visits'],
                 'customers' => (int) $data['customers'],
+                'linked_customers' => (int) ($linked[$data['service_line_id']] ?? 0),
             ];
-        })->values()->all();
+        });
+
+        // Lines with no visits in the range still have customers attached, so
+        // report them too instead of hiding them. Retired (inactive) lines only
+        // show up when they actually have visits in the range.
+        $missing = collect($activeNames)
+            ->reject(fn ($name, $id) => $rows->contains('service_line_id', $id))
+            ->map(fn ($name, $id): array => [
+                'service_line_id' => $id,
+                'name' => $name,
+                'revenue' => 0,
+                'material_cost' => 0,
+                'profit' => 0,
+                'visits' => 0,
+                'customers' => 0,
+                'linked_customers' => (int) ($linked[$id] ?? 0),
+            ]);
+
+        return $rows->concat($missing)->sortByDesc('revenue')->values()->all();
+    }
+
+    /**
+     * Customers attached to each service line (the clinic's "patients per
+     * line"), independent of any date range.
+     *
+     * @return array<int, int>
+     */
+    private function linkedCustomerCounts(): array
+    {
+        return DB::table('customer_service_line')
+            ->selectRaw('service_line_id, count(distinct customer_id) as customers')
+            ->groupBy('service_line_id')
+            ->pluck('customers', 'service_line_id')
+            ->map(fn ($value): int => (int) $value)
+            ->all();
     }
 
     /**
@@ -106,7 +161,7 @@ class ReportService
     {
         $query = DB::table('visits')
             ->whereBetween('performed_at', [$from, $to])
-            ->selectRaw('service_id, service_line_id, coalesce(sum(price), 0) as revenue, count(*) as visits')
+            ->selectRaw('service_id, service_line_id, coalesce(sum(price), 0) as revenue, coalesce(sum(material_cost), 0) as material_cost, count(*) as visits')
             ->groupBy('service_id', 'service_line_id');
 
         if ($lineId) {
@@ -119,12 +174,16 @@ class ReportService
 
         return collect($rows)->map(function ($row) use ($names, $lines): array {
             $data = (array) $row;
+            $revenue = (int) $data['revenue'];
+            $materialCost = (int) $data['material_cost'];
 
             return [
                 'service_id' => $data['service_id'],
                 'name' => $data['service_id'] ? ($names[$data['service_id']] ?? 'بدون خدمت') : 'بدون خدمت',
                 'service_line' => $data['service_line_id'] ? ($lines[$data['service_line_id']] ?? null) : null,
-                'revenue' => (int) $data['revenue'],
+                'revenue' => $revenue,
+                'material_cost' => $materialCost,
+                'profit' => $revenue - $materialCost,
                 'visits' => (int) $data['visits'],
             ];
         })->sortByDesc('revenue')->values()->all();
@@ -138,7 +197,7 @@ class ReportService
         $query = DB::table('visits')
             ->whereBetween('performed_at', [$from, $to])
             ->whereNotNull('expert_id')
-            ->selectRaw('expert_id, coalesce(sum(price), 0) as revenue, count(*) as visits, count(distinct customer_id) as customers')
+            ->selectRaw('expert_id, coalesce(sum(price), 0) as revenue, coalesce(sum(material_cost), 0) as material_cost, count(*) as visits, count(distinct customer_id) as customers')
             ->groupBy('expert_id');
 
         if ($lineId) {
@@ -176,11 +235,15 @@ class ReportService
 
         return collect($rows)->map(function ($row) use ($names, $newCustomers): array {
             $data = (array) $row;
+            $revenue = (int) $data['revenue'];
+            $materialCost = (int) $data['material_cost'];
 
             return [
                 'expert_id' => $data['expert_id'],
                 'name' => $names[$data['expert_id']] ?? 'کارشناس',
-                'revenue' => (int) $data['revenue'],
+                'revenue' => $revenue,
+                'material_cost' => $materialCost,
+                'profit' => $revenue - $materialCost,
                 'visits' => (int) $data['visits'],
                 'customers' => (int) $data['customers'],
                 'new_customers' => (int) ($newCustomers[$data['expert_id']]->new_customers ?? 0),
@@ -189,17 +252,18 @@ class ReportService
     }
 
     /**
-     * Paginated customer service report (one row per performed visit).
+     * Detailed ledger: one row per performed visit, including the material cost
+     * the manager entered for it.
      *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
-    public function customerReport(CarbonImmutable $from, CarbonImmutable $to, array $filters, int $perPage = 15): array
+    public function visitLedger(CarbonImmutable $from, CarbonImmutable $to, array $filters, int $perPage = 15): array
     {
-        $query = $this->customerReportQuery($from, $to, $filters);
+        $query = $this->visitLedgerQuery($from, $to, $filters);
 
         $summaryRow = (array) (clone $query)
-            ->selectRaw('coalesce(sum(v.price), 0) as revenue, count(*) as visits, count(distinct v.customer_id) as customers')
+            ->selectRaw('coalesce(sum(v.price), 0) as revenue, coalesce(sum(v.material_cost), 0) as material_cost, count(*) as visits, count(distinct v.customer_id) as customers')
             ->first();
 
         $paginator = $query
@@ -217,13 +281,17 @@ class ReportService
                 'v.expert_id',
                 'u.name as expert_name',
                 'v.price',
+                'v.material_cost',
                 'v.performed_at',
             ])
             ->paginate($perPage);
 
+        $revenue = (int) ($summaryRow['revenue'] ?? 0);
+        $materialCost = (int) ($summaryRow['material_cost'] ?? 0);
+
         return [
             'data' => collect($paginator->items())
-                ->map(fn ($row): array => $this->mapCustomerRow((array) $row))
+                ->map(fn ($row): array => $this->mapLedgerRow((array) $row))
                 ->all(),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
@@ -238,7 +306,9 @@ class ReportService
                 'next' => $paginator->nextPageUrl(),
             ],
             'summary' => [
-                'revenue' => (int) ($summaryRow['revenue'] ?? 0),
+                'revenue' => $revenue,
+                'material_cost' => $materialCost,
+                'profit' => $revenue - $materialCost,
                 'visits' => (int) ($summaryRow['visits'] ?? 0),
                 'customers' => (int) ($summaryRow['customers'] ?? 0),
                 'from' => $from->toDateString(),
@@ -250,7 +320,7 @@ class ReportService
     /**
      * @param  array<string, mixed>  $filters
      */
-    private function customerReportQuery(CarbonImmutable $from, CarbonImmutable $to, array $filters)
+    private function visitLedgerQuery(CarbonImmutable $from, CarbonImmutable $to, array $filters)
     {
         $query = DB::table('visits as v')
             ->leftJoin('customers as c', 'c.id', '=', 'v.customer_id')
@@ -267,6 +337,9 @@ class ReportService
         }
         if (! empty($filters['expert_id'])) {
             $query->where('v.expert_id', (int) $filters['expert_id']);
+        }
+        if (! empty($filters['customer_id'])) {
+            $query->where('v.customer_id', (int) $filters['customer_id']);
         }
         if (isset($filters['min_price']) && $filters['min_price'] !== '') {
             $query->where('v.price', '>=', (int) $filters['min_price']);
@@ -290,8 +363,11 @@ class ReportService
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
-    private function mapCustomerRow(array $row): array
+    private function mapLedgerRow(array $row): array
     {
+        $price = (int) $row['price'];
+        $materialCost = (int) $row['material_cost'];
+
         return [
             'id' => $row['id'],
             'customer' => [
@@ -302,12 +378,18 @@ class ReportService
             'service' => $row['service_id'] ? ['id' => $row['service_id'], 'name' => $row['service_name']] : null,
             'service_line' => $row['service_line_id'] ? ['id' => $row['service_line_id'], 'name' => $row['service_line_name']] : null,
             'expert' => $row['expert_id'] ? ['id' => $row['expert_id'], 'name' => $row['expert_name']] : null,
-            'price' => (int) $row['price'],
+            'price' => $price,
+            'material_cost' => $materialCost,
+            'profit' => $price - $materialCost,
             'performed_at' => CarbonImmutable::parse((string) $row['performed_at'])->toIso8601String(),
         ];
     }
 
     /**
+     * Operational dashboard: no money at all. The manager sees how many
+     * patients each service line has, today's activity and open tasks; every
+     * financial figure lives in the reports section.
+     *
      * @return array<string, mixed>
      */
     public function dashboard(): array
@@ -316,33 +398,145 @@ class ReportService
         $todayStart = $now->startOfDay();
         $todayEnd = $now->endOfDay();
         $monthStart = $now->startOfMonth();
-        // Start of the week (Saturday) 7 weeks ago → 8 weekly buckets.
+        $activityStart = $now->subDays(29)->startOfDay();
+
+        // 8 weekly buckets starting on the Persian week's first day (Saturday).
         $weeksStart = $now->subWeeks(7)->startOfDay();
         $weeksStart = $weeksStart->subDays(($weeksStart->dayOfWeek + 1) % 7);
 
         $recent = DB::table('visits')
             ->leftJoin('customers', 'customers.id', '=', 'visits.customer_id')
             ->leftJoin('services', 'services.id', '=', 'visits.service_id')
+            ->leftJoin('service_lines', 'service_lines.id', '=', 'visits.service_line_id')
+            ->leftJoin('users', 'users.id', '=', 'visits.expert_id')
             ->orderByDesc('visits.performed_at')
             ->limit(6)
             ->get([
                 'visits.id',
-                'visits.price',
                 'visits.performed_at',
                 'customers.first_name',
                 'customers.last_name',
                 'customers.file_number',
                 'services.name as service_name',
+                'service_lines.name as service_line_name',
+                'users.name as expert_name',
             ])
             ->map(fn ($row) => (array) $row)
             ->all();
 
         return [
-            'today' => $this->summary($todayStart, $todayEnd),
-            'month' => $this->summary($monthStart, $now),
+            'today' => $this->activity($todayStart, $todayEnd),
+            'month' => [
+                ...$this->activity($monthStart, $now),
+                'new_customers' => DB::table('customers')->whereBetween('created_at', [$monthStart, $now])->count(),
+            ],
             'customers_total' => DB::table('customers')->count(),
-            'trend_weeks' => $this->trend($weeksStart, $now, 'weekly'),
+            'lines' => $this->lineOverview($monthStart, $now, $activityStart),
+            'trend_weeks' => $this->weeklyVisits($weeksStart, $now),
             'recent_visits' => $recent,
+            'tasks' => $this->taskOverview(),
+        ];
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function activity(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $row = (array) DB::table('visits')
+            ->whereBetween('performed_at', [$from, $to])
+            ->selectRaw('count(*) as visits, count(distinct customer_id) as customers')
+            ->first();
+
+        return [
+            'visits' => (int) ($row['visits'] ?? 0),
+            'customers' => (int) ($row['customers'] ?? 0),
+        ];
+    }
+
+    /**
+     * Every active service line with its patient counts: how many customers are
+     * attached to the line and how many were actually seen recently.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function lineOverview(CarbonImmutable $monthStart, CarbonImmutable $now, CarbonImmutable $activityStart): array
+    {
+        $linked = $this->linkedCustomerCounts();
+
+        $month = DB::table('visits')
+            ->whereBetween('performed_at', [$monthStart, $now])
+            ->selectRaw('service_line_id, count(*) as visits, count(distinct customer_id) as customers')
+            ->groupBy('service_line_id')
+            ->get()
+            ->keyBy('service_line_id');
+
+        $active = DB::table('visits')
+            ->whereBetween('performed_at', [$activityStart, $now])
+            ->selectRaw('service_line_id, count(distinct customer_id) as customers')
+            ->groupBy('service_line_id')
+            ->get()
+            ->keyBy('service_line_id');
+
+        return DB::table('service_lines')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn ($line): array => [
+                'service_line_id' => $line->id,
+                'name' => $line->name,
+                'customers' => (int) ($linked[$line->id] ?? 0),
+                'visitors' => (int) ($active[$line->id]->customers ?? 0),
+                'visits' => (int) ($month[$line->id]->visits ?? 0),
+                'month_customers' => (int) ($month[$line->id]->customers ?? 0),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Visit volume per week — no money, so the dashboard stays operational.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function weeklyVisits(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $rows = DB::table('visits')
+            ->whereBetween('performed_at', [$from, $to])
+            ->get(['performed_at']);
+
+        $buckets = [];
+        foreach ($rows as $row) {
+            $key = $this->bucketKey(CarbonImmutable::parse((string) $row->performed_at), 'weekly');
+            $buckets[$key] = ($buckets[$key] ?? 0) + 1;
+        }
+
+        $points = [];
+        $cursor = $this->bucketStart($from, 'weekly');
+        while ($cursor <= $to) {
+            $key = $cursor->toDateString();
+            $points[] = ['period' => $key, 'visits' => $buckets[$key] ?? 0];
+            $cursor = $this->nextBucket($cursor, 'weekly');
+        }
+
+        return $points;
+    }
+
+    /**
+     * Today's task workload — the daily-tasks section owns the detail; the
+     * dashboard only needs the counters.
+     *
+     * @return array<string, int>
+     */
+    private function taskOverview(): array
+    {
+        $today = CarbonImmutable::now()->toDateString();
+
+        return [
+            'due_today' => DB::table('tasks')->whereDate('due_date', $today)->whereIn('status', ['pending', 'in_progress'])->count(),
+            'overdue' => DB::table('tasks')->whereDate('due_date', '<', $today)->whereIn('status', ['pending', 'in_progress'])->count(),
+            'done_today' => DB::table('tasks')->whereDate('due_date', $today)->where('status', 'done')->count(),
         ];
     }
 

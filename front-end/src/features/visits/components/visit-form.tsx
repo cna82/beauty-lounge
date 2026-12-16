@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Clock, Coins, Receipt, UserRound } from "lucide-react";
+import { Boxes, CalendarDays, Clock, Coins, Receipt, TrendingUp, UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,6 +49,7 @@ export function VisitForm({ visit }: { visit?: Visit | null }) {
       service_id: visit?.service_id ?? 0,
       expert_id: visit?.expert_id ?? undefined,
       price: visit?.price ?? undefined,
+      material_cost: visit?.material_cost ?? undefined,
       date: initial.date,
       time: initial.time,
       notes: visit?.notes ?? "",
@@ -59,10 +60,16 @@ export function VisitForm({ visit }: { visit?: Visit | null }) {
   const customerId = useWatch({ control: form.control, name: "customer_id" });
   const dateValue = useWatch({ control: form.control, name: "date" });
   const timeValue = useWatch({ control: form.control, name: "time" });
+  const priceValue = useWatch({ control: form.control, name: "price" });
+  const materialCostValue = useWatch({ control: form.control, name: "material_cost" });
   const selectedService = (services?.data ?? []).find((item) => item.id === Number(serviceId));
   const selectedCustomer = (customers?.data ?? []).find((item) => item.id === Number(customerId));
   const submitting = create.isPending || update.isPending;
   const errors = form.formState.errors;
+
+  const charged = Number(priceValue) || 0;
+  const material = Number(materialCostValue) || 0;
+  const profit = charged - material;
 
   function onSubmit(values: VisitFormValues) {
     const payload = {
@@ -70,6 +77,7 @@ export function VisitForm({ visit }: { visit?: Visit | null }) {
       service_id: values.service_id,
       expert_id: values.expert_id || null,
       price: values.price,
+      material_cost: values.material_cost,
       performed_at: `${values.date} ${values.time}`,
       notes: values.notes ? values.notes : null,
     };
@@ -146,6 +154,37 @@ export function VisitForm({ visit }: { visit?: Visit | null }) {
             />
           </div>
         </FormField>
+
+        <FormField
+          label="هزینهٔ مصرفی (تومان)"
+          error={errors.material_cost?.message}
+          hint="هزینهٔ مواد و متریال مصرف‌شده در همین مراجعه"
+        >
+          <div className="relative">
+            <Boxes
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              dir="ltr"
+              className="ps-9 text-start"
+              inputMode="numeric"
+              placeholder="مثلاً ۱۲۰۰۰۰"
+              {...form.register("material_cost", { valueAsNumber: true })}
+            />
+          </div>
+        </FormField>
+
+        {charged > 0 || material > 0 ? (
+          <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface-2/40 px-3 py-2.5 text-caption sm:col-span-2">
+            <TrendingUp className="size-4 text-primary" aria-hidden="true" />
+            <span className="text-muted-foreground">سود این مراجعه:</span>
+            <span className="font-medium tabular">{formatToman(Math.max(profit, 0))}</span>
+            <span className="ms-auto text-muted-foreground tabular">
+              دریافتی {formatToman(charged)} − مواد {formatToman(material)}
+            </span>
+          </div>
+        ) : null}
 
         {selectedCustomer ? (
           <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface-2/40 px-3 py-2.5 text-caption sm:col-span-2">

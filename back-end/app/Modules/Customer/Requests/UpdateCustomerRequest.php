@@ -32,7 +32,8 @@ class UpdateCustomerRequest extends FormRequest
             'father_name' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:1000'],
             'birth_date' => ['nullable', 'date_format:Y-m-d'],
-            'service_line_id' => ['sometimes', 'required', 'integer', 'exists:service_lines,id'],
+            'service_line_ids' => ['sometimes', 'required', 'array', 'min:1'],
+            'service_line_ids.*' => ['integer', 'exists:service_lines,id'],
             'referrer' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'file_number' => [
@@ -57,6 +58,7 @@ class UpdateCustomerRequest extends FormRequest
         return [
             'national_id.digits' => 'کد ملی باید ۱۰ رقم باشد.',
             'national_id.unique' => 'این کد ملی قبلاً ثبت شده است.',
+            'service_line_ids.min' => 'انتخاب حداقل یک لاین برای مشتری الزامی است.',
             'file_number.unique' => 'این شمارهٔ پرونده قبلاً برای مشتری دیگری ثبت شده است.',
             'phones.*.phone.regex' => 'شماره تلفن معتبر نیست.',
         ];

@@ -21,6 +21,7 @@ class StoreVisitRequest extends FormRequest
             'service_id' => ['required', 'integer', 'exists:services,id'],
             'expert_id' => ['nullable', 'integer', 'exists:users,id'],
             'price' => ['nullable', 'integer', 'min:0'],
+            'material_cost' => ['nullable', 'integer', 'min:0'],
             'performed_at' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
@@ -36,6 +37,7 @@ class StoreVisitRequest extends FormRequest
             'service_id.required' => 'انتخاب خدمت الزامی است.',
             'performed_at.required' => 'تاریخ و ساعت انجام الزامی است.',
             'price.min' => 'قیمت نمی‌تواند منفی باشد.',
+            'material_cost.min' => 'هزینهٔ مصرفی نمی‌تواند منفی باشد.',
         ];
     }
 }

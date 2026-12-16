@@ -5,7 +5,7 @@ namespace App\Modules\Customer\Models;
 use App\Modules\Service\Models\ServiceLine;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'father_name',
     'address',
     'birth_date',
-    'service_line_id',
     'referrer',
     'notes',
 ])]
@@ -33,11 +32,14 @@ class Customer extends Model
     }
 
     /**
-     * @return BelongsTo<ServiceLine, $this>
+     * A customer can be shared between service lines; the only unique
+     * identifier of a customer is the file number.
+     *
+     * @return BelongsToMany<ServiceLine, $this>
      */
-    public function serviceLine(): BelongsTo
+    public function serviceLines(): BelongsToMany
     {
-        return $this->belongsTo(ServiceLine::class);
+        return $this->belongsToMany(ServiceLine::class)->withTimestamps();
     }
 
     /**

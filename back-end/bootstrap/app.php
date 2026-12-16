@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\PreventSensitiveResponseCaching;
 use App\Modules\Notification\Console\Commands\NotifyContractExpiry;
+use App\Modules\Task\Console\Commands\GenerateTaskOccurrences;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         NotifyContractExpiry::class,
+        GenerateTaskOccurrences::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         // Enable Sanctum SPA (cookie-based) authentication for stateful requests.

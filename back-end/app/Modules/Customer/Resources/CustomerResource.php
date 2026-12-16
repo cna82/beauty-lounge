@@ -26,11 +26,11 @@ class CustomerResource extends JsonResource
             'father_name' => $this->father_name,
             'address' => $this->address,
             'birth_date' => $this->birth_date,
-            'service_line_id' => $this->service_line_id,
-            'service_line' => $this->whenLoaded('serviceLine', fn () => $this->serviceLine ? [
-                'id' => $this->serviceLine->id,
-                'name' => $this->serviceLine->name,
-            ] : null),
+            'service_line_ids' => $this->whenLoaded('serviceLines', fn () => $this->serviceLines->pluck('id')->values()),
+            'service_lines' => $this->whenLoaded('serviceLines', fn () => $this->serviceLines->map(fn ($line) => [
+                'id' => $line->id,
+                'name' => $line->name,
+            ])->values()),
             'referrer' => $this->referrer,
             'notes' => $this->notes,
             'phones' => $this->whenLoaded('phones', fn () => $this->phones->map(fn ($phone) => [

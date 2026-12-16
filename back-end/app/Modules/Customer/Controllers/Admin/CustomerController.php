@@ -17,7 +17,7 @@ class CustomerController
 
     public function index(Request $request): JsonResponse
     {
-        $query = Customer::query()->with(['serviceLine', 'phones']);
+        $query = Customer::query()->with(['serviceLines', 'phones']);
 
         $search = trim((string) $request->query('search', ''));
         if ($search !== '') {
@@ -32,7 +32,7 @@ class CustomerController
         }
 
         if (($lineId = $request->integer('service_line_id')) > 0) {
-            $query->where('service_line_id', $lineId);
+            $query->whereHas('serviceLines', fn (Builder $line) => $line->whereKey($lineId));
         }
         if (($fileNumber = $request->integer('file_number')) > 0) {
             $query->where('file_number', $fileNumber);
@@ -60,25 +60,34 @@ class CustomerController
         return CustomerResource::collection($customers)->response();
     }
 
+    /**
+     * Suggested (not reserved) next file number so the manager can accept it or
+     * type their own. The number stays the manager's decision.
+     */
+    public function nextFileNumber(): JsonResponse
+    {
+        return response()->json(['file_number' => $this->service->nextFileNumber()]);
+    }
+
     public function store(StoreCustomerRequest $request): JsonResponse
     {
         $customer = $this->service->create($request->validated());
 
-        return (new CustomerResource($customer->load(['serviceLine', 'phones'])))
+        return (new CustomerResource($customer->load(['serviceLines', 'phones'])))
             ->response()
             ->setStatusCode(201);
     }
 
     public function show(Customer $customer): JsonResponse
     {
-        return (new CustomerResource($customer->load(['serviceLine', 'phones'])))->response();
+        return (new CustomerResource($customer->load(['serviceLines', 'phones'])))->response();
     }
 
     public function update(UpdateCustomerRequest $request, Customer $customer): JsonResponse
     {
         $customer = $this->service->update($customer, $request->validated());
 
-        return (new CustomerResource($customer->load(['serviceLine', 'phones'])))->response();
+        return (new CustomerResource($customer->load(['serviceLines', 'phones'])))->response();
     }
 
     public function destroy(Customer $customer): JsonResponse

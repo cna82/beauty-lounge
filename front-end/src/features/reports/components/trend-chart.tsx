@@ -39,10 +39,11 @@ function ChartTooltip({
   if (!active || !payload?.length) return null;
 
   const revenue = Number(payload.find((item) => item.dataKey === "revenue")?.value ?? 0);
+  const materialCost = Number(payload.find((item) => item.dataKey === "material_cost")?.value ?? 0);
   const visits = Number(payload.find((item) => item.dataKey === "visits")?.value ?? 0);
 
   return (
-    <div className="min-w-44 rounded-xl border border-border/80 bg-popover/95 p-3 text-xs shadow-floating backdrop-blur-md">
+    <div className="min-w-48 rounded-xl border border-border/80 bg-popover/95 p-3 text-xs shadow-floating backdrop-blur-md">
       <div className="mb-2 font-medium text-foreground">{label}</div>
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-6">
@@ -51,6 +52,20 @@ function ChartTooltip({
             درآمد
           </span>
           <span className="font-medium tabular">{formatToman(revenue)}</span>
+        </div>
+        <div className="flex items-center justify-between gap-6">
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="size-2 rounded-sm bg-chart-3" aria-hidden="true" />
+            هزینهٔ مصرفی
+          </span>
+          <span className="font-medium tabular">{formatToman(materialCost)}</span>
+        </div>
+        <div className="flex items-center justify-between gap-6 border-t border-border/60 pt-1.5">
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="size-2 rounded-sm bg-success" aria-hidden="true" />
+            سود
+          </span>
+          <span className="font-medium tabular">{formatToman(revenue - materialCost)}</span>
         </div>
         <div className="flex items-center justify-between gap-6">
           <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -126,8 +141,16 @@ export function TrendChart({
             yAxisId="rev"
             dataKey="revenue"
             fill="url(#trend-bar)"
-            radius={[8, 8, 2, 2]}
-            maxBarSize={40}
+            radius={[6, 6, 2, 2]}
+            maxBarSize={26}
+          />
+          <Bar
+            yAxisId="rev"
+            dataKey="material_cost"
+            fill="var(--chart-3)"
+            fillOpacity={0.8}
+            radius={[6, 6, 2, 2]}
+            maxBarSize={26}
           />
           <Area
             yAxisId="vis"
