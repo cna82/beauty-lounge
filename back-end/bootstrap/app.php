@@ -5,7 +5,9 @@ use App\Modules\Notification\Console\Commands\NotifyContractExpiry;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -17,6 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        /*
+         * Infrastructure probes (the desktop app, uptime monitors) call the
+         * conventional /health path, which the framework does not register.
+         * Register it outside the web middleware group so a probe never opens
+         * a session or writes to the database. The payload mirrors the public
+         * API health check at /api/v1/health.
+         */
+        then: function (): void {
+            Route::get('/health', fn (): JsonResponse => response()->json([
+                'status' => 'ok',
+                'version' => 'v1',
+            ]))->name('health');
+        },
     )
     ->withCommands([
         NotifyContractExpiry::class,
