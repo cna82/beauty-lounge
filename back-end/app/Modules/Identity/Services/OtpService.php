@@ -5,37 +5,36 @@ namespace App\Modules\Identity\Services;
 use App\Models\User;
 use App\Modules\Identity\Models\OtpCode;
 use App\Modules\Identity\Services\Sms\SmsSender;
+use App\Modules\Setting\Repositories\SettingsRepository;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Hash;
 
 class OtpService
 {
-    /** OTP validity in minutes. */
-    private const EXPIRY_MINUTES = 2;
-
-    /** Minimum seconds between two OTP requests for the same phone. */
-    private const RESEND_COOLDOWN_SECONDS = 60;
-
     /** Maximum OTP requests per phone per hour. */
     private const MAX_REQUESTS_PER_HOUR = 5;
 
-    /** Maximum verification attempts per code. */
-    private const MAX_ATTEMPTS = 5;
-
-    public function __construct(private readonly SmsSender $sms) {}
+    public function __construct(
+        private readonly SmsSender $sms,
+        private readonly SettingsRepository $settings,
+    ) {}
 
     /**
      * Create and send a one-time code for the given phone number.
      */
     public function request(string $phone, ?string $ip): void
     {
-        $recent = OtpCode::query()
-            ->where('phone', $phone)
-            ->where('created_at', '>', now()->subSeconds(self::RESEND_COOLDOWN_SECONDS))
-            ->exists();
+        $settings = $this->settings->operational();
 
-        if ($recent) {
-            $this->tooMany('برای ارسال مجدد کد، یک دقیقه صبر کنید.');
+        if ($settings->otpResendCooldownSeconds > 0) {
+            $recent = OtpCode::query()
+                ->where('phone', $phone)
+                ->where('created_at', '>', now()->subSeconds($settings->otpResendCooldownSeconds))
+                ->exists();
+
+            if ($recent) {
+                $this->tooMany('برای ارسال مجدد کد، کمی صبر کنید.');
+            }
         }
 
         $hourly = OtpCode::query()
@@ -44,7 +43,7 @@ class OtpService
             ->count();
 
         if ($hourly >= self::MAX_REQUESTS_PER_HOUR) {
-            $this->tooMany('تعداد درخواست کد بیش از حد مجاز است. لطفاً بعداً تلاش کنید.');
+            $this->tooMany('تعداد درخواست‌های کد بیش از حد مجاز است. لطفاً بعداً تلاش کنید.');
         }
 
         $code = (string) random_int(100000, 999999);
@@ -52,11 +51,11 @@ class OtpService
         OtpCode::query()->create([
             'phone' => $phone,
             'code_hash' => Hash::make($code),
-            'expires_at' => now()->addMinutes(self::EXPIRY_MINUTES),
+            'expires_at' => now()->addSeconds($settings->otpExpirationSeconds),
             'ip' => $ip,
         ]);
 
-        $this->sms->send($phone, "کد ورود بیوتی لانژ: {$code}");
+        $this->sms->send($phone, "کد ورود شما به بیوتی لانژ: {$code}");
     }
 
     /**
@@ -64,6 +63,8 @@ class OtpService
      */
     public function verify(string $phone, string $code): ?User
     {
+        $settings = $this->settings->operational();
+
         $otp = OtpCode::query()
             ->where('phone', $phone)
             ->whereNull('consumed_at')
@@ -75,7 +76,7 @@ class OtpService
             return null;
         }
 
-        if ($otp->attempts >= self::MAX_ATTEMPTS) {
+        if ($otp->attempts >= $settings->otpMaxAttempts) {
             $otp->update(['consumed_at' => now()]);
 
             return null;

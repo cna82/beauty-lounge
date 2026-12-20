@@ -71,7 +71,7 @@ class CustomerController
 
     public function store(StoreCustomerRequest $request): JsonResponse
     {
-        $customer = $this->service->create($request->validated());
+        $customer = $this->service->create($request->validated(), $request->user()?->id);
 
         return (new CustomerResource($customer->load(['serviceLines', 'phones'])))
             ->response()

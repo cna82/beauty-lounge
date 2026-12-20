@@ -47,14 +47,17 @@ export const contactSchema = z.object({
 export type ContactValues = z.infer<typeof contactSchema>;
 
 export const bookingSchema = z.object({
-  service: z.string().trim().min(1, "یک خدمت را انتخاب کنید."),
+  service_ids: z.array(z.number().int()).min(1, "حداقل یک خدمت را انتخاب کنید."),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "تاریخ را از تقویم انتخاب کنید.")
     .refine((value) => !Number.isNaN(new Date(`${value}T00:00:00`).getTime()), {
       message: "تاریخ انتخاب‌شده معتبر نیست.",
     }),
-  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "ساعت را انتخاب کنید."),
+  time: z
+    .string()
+    .min(1, "ساعت را انتخاب کنید.")
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "ساعت را انتخاب کنید."),
   name: nameField,
   phone: phoneField,
   notes: z.string().trim().max(600, "توضیحات حداکثر ۶۰۰ حرف است.").optional(),

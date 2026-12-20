@@ -34,7 +34,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("bg-surface-2/70 font-medium", className)}
+      className={cn("bg-surface-2/60 font-medium", className)}
       {...props}
     />
   );
@@ -45,7 +45,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "transition-colors hover:bg-accent/45 has-aria-expanded:bg-accent/45 data-[state=selected]:bg-primary/[0.06]",
+        "group/row transition-colors duration-150 hover:bg-primary/[0.032] has-aria-expanded:bg-primary/[0.045] data-[state=selected]:bg-primary/[0.07]",
         className,
       )}
       {...props}
@@ -58,7 +58,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-12 border-b border-border bg-surface-2 px-3 text-start align-middle text-xs font-semibold whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pe-0",
+        "h-11 border-b border-border/70 bg-surface-2/80 px-4 text-start align-middle text-[0.6875rem] font-semibold whitespace-nowrap text-muted-foreground first:ps-5 last:pe-5 [&:has([role=checkbox])]:pe-0",
         className,
       )}
       {...props}
@@ -71,7 +71,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "border-b border-border/60 px-3 py-3.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+        "border-b border-border/50 px-4 py-3.5 align-middle whitespace-nowrap first:ps-5 last:pe-5 [&:has([role=checkbox])]:pe-0",
         className,
       )}
       {...props}

@@ -62,7 +62,7 @@ describe("contactSchema", () => {
 
 describe("bookingSchema", () => {
   const base = {
-    service: "laser-hair-removal",
+    service_ids: [1],
     date: isoOffset(3),
     time: "13:00",
     name: "مینا رضایی",
@@ -85,6 +85,6 @@ describe("bookingSchema", () => {
   });
 
   it("rejects a missing service", () => {
-    expect(bookingSchema.safeParse({ ...base, service: "" }).success).toBe(false);
+    expect(bookingSchema.safeParse({ ...base, service_ids: [] }).success).toBe(false);
   });
 });

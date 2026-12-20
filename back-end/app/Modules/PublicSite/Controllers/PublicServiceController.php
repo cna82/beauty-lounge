@@ -17,6 +17,7 @@ class PublicServiceController
         $services = Service::query()
             ->with('serviceLine')
             ->where('is_active', true)
+            ->whereHas('serviceLine', fn ($query) => $query->where('is_active', true))
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();

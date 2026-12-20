@@ -29,10 +29,10 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex flex-col gap-2.5", className)}>
       {breadcrumbs?.length ? (
         <Breadcrumb>
-          <BreadcrumbList>
+          <BreadcrumbList className="text-[0.75rem]">
             {breadcrumbs.map((crumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
               return (

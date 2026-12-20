@@ -2,6 +2,7 @@
 
 namespace App\Modules\Customer\Models;
 
+use App\Models\User;
 use App\Modules\Service\Models\ServiceLine;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,16 @@ class Customer extends Model
     public function phones(): HasMany
     {
         return $this->hasMany(CustomerPhone::class);
+    }
+
+    /**
+     * User accounts linked to this customer by phone for online booking.
+     *
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
     }
 
     public function fullName(): string

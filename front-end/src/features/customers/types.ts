@@ -26,6 +26,8 @@ export type Customer = {
   created_at?: string;
 };
 
+import type { AppointmentPayload } from "@/features/appointments/types";
+
 export type CustomerPayload = {
   file_number: number;
   first_name: string;
@@ -38,6 +40,7 @@ export type CustomerPayload = {
   referrer?: string | null;
   notes?: string | null;
   phones: { phone: string; label?: string | null; is_primary?: boolean }[];
+  appointment?: Omit<AppointmentPayload, "customer_id">;
 };
 
 export type Paginated<T> = {

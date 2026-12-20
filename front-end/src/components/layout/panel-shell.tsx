@@ -24,7 +24,7 @@ export function SimplePanelShell({
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <PwaProvider />
-      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-border/70 glass">
+      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-border/80 bg-card">
         <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-xl bg-gold-gradient shadow-brand">

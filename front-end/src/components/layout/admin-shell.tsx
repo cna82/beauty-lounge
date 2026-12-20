@@ -10,7 +10,6 @@ import { InstallPrompt } from "@/features/pwa/components/install-prompt";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { CommandPalette, useCommandShortcut } from "./command-palette";
-import { breadcrumbsForPath } from "./nav-config";
 import { SidebarBrand, SidebarCollapseToggle, SidebarNav, SidebarUserCard } from "./sidebar";
 import { Topbar } from "./topbar";
 import { useSidebarCollapsed } from "./use-sidebar-collapsed";
@@ -24,16 +23,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useCommandShortcut(openSearch);
 
-  const breadcrumbs = breadcrumbsForPath(pathname);
-
   return (
     <div className="flex min-h-svh bg-background">
       <PwaProvider />
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-svh shrink-0 flex-col gap-4 border-e border-sidebar-border bg-sidebar p-3 text-sidebar-foreground transition-[width] duration-300 ease-[var(--ease-swift)] md:flex",
-          collapsed ? "w-[4.75rem]" : "w-[17rem]",
+          "sticky top-0 hidden h-svh shrink-0 flex-col gap-5 border-e border-sidebar-border/70 bg-sidebar p-4 text-sidebar-foreground transition-[width] duration-300 ease-[var(--ease-swift)] md:flex",
+          collapsed ? "w-[5.25rem]" : "w-[18rem]",
         )}
       >
         <div className={cn("flex items-center gap-1", collapsed ? "flex-col" : "justify-between")}>
@@ -51,7 +48,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="w-[17.5rem] gap-4 border-sidebar-border bg-sidebar p-3 text-sidebar-foreground"
+          className="w-[18.5rem] gap-5 border-sidebar-border/70 bg-sidebar p-4 text-sidebar-foreground"
         >
           <SheetTitle className="sr-only">منوی ناوبری</SheetTitle>
           <Link
@@ -79,11 +76,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         >
           پرش به محتوای اصلی
         </a>
-        <Topbar
-          breadcrumbs={breadcrumbs}
-          onOpenSearch={openSearch}
-          onOpenMobileNav={() => setMobileOpen(true)}
-        />
+        <Topbar onOpenSearch={openSearch} onOpenMobileNav={() => setMobileOpen(true)} />
 
         <main id="main-content" className="flex-1 px-3 py-4 sm:px-5 sm:py-6">
           <div className="mx-auto w-full max-w-[84rem]">

@@ -26,7 +26,7 @@ export function FormSection({
     <Card className={cn("overflow-visible", className)}>
       <CardHeader className="flex flex-row items-start gap-3">
         {Icon ? (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Icon className="size-[18px]" aria-hidden="true" />
           </span>
         ) : null}
@@ -104,7 +104,7 @@ export function FormActions({
   extra?: React.ReactNode;
 }) {
   return (
-    <div className="sticky bottom-3 z-[var(--z-sticky)] flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 glass px-4 py-3 shadow-floating">
+    <div className="sticky bottom-3 z-[var(--z-sticky)] flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/75 bg-card px-4 py-3 shadow-floating">
       <span className="text-caption text-muted-foreground">
         {extra ?? "پس از ذخیره به فهرست بازمی‌گردید."}
       </span>

@@ -19,7 +19,7 @@ export function FilterPanel({
   return (
     <div
       className={cn(
-        "animate-rise-in rounded-xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.07] dark:ring-foreground/10",
+        "animate-rise-in rounded-2xl border border-border/75 bg-card p-4 shadow-soft",
         className,
       )}
     >

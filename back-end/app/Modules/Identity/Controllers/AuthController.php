@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Controllers;
 
+use App\Modules\Customer\Services\CustomerService;
 use App\Modules\Identity\Requests\RequestOtpRequest;
 use App\Modules\Identity\Requests\VerifyOtpRequest;
 use App\Modules\Identity\Resources\UserResource;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController
 {
+    public function __construct(private readonly CustomerService $customers) {}
+
     public function requestOtp(RequestOtpRequest $request, OtpService $otp): JsonResponse
     {
         $otp->request($request->validated('phone'), $request->ip());
@@ -27,6 +30,8 @@ class AuthController
             return response()->json(['message' => 'کد نامعتبر یا منقضی شده است.'], 422);
         }
 
+        $this->customers->linkUser($user);
+
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
@@ -35,7 +40,10 @@ class AuthController
 
     public function me(Request $request): JsonResponse
     {
-        return (new UserResource($request->user()->load('roles')))->response();
+        $user = $request->user();
+        $this->customers->linkUser($user);
+
+        return (new UserResource($user->load('roles')))->response();
     }
 
     public function logout(Request $request): JsonResponse

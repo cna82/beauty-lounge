@@ -38,10 +38,11 @@ export function useService(id: number) {
   });
 }
 
-export function useServices(params: ServiceListParams) {
+export function useServices(params: ServiceListParams, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: serviceKeys.services(params),
     queryFn: () => listServices(params),
+    enabled: options?.enabled ?? true,
   });
 }
 
