@@ -89,6 +89,9 @@ class ReportController
     {
         [$from, $to] = $this->service->range($request->query('from'), $request->query('to'));
         $type = (string) $request->query('type', 'revenue');
+        if (! in_array($type, ['revenue', 'lines', 'services', 'experts', 'visits', 'customers'], true)) {
+            $type = 'revenue';
+        }
         $format = $request->query('format') === 'xlsx' ? 'xlsx' : 'csv';
         $lineId = $request->integer('service_line_id') ?: null;
 

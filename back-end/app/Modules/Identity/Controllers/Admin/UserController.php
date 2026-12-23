@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Identity\Requests\StoreUserRequest;
 use App\Modules\Identity\Requests\UpdateUserRequest;
 use App\Modules\Identity\Resources\UserResource;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -32,7 +33,9 @@ class UserController
 
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
-        $users = $query->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $this->applySort($query, $request);
+
+        $users = $query->paginate($perPage)->withQueryString();
 
         return UserResource::collection($users)->response();
     }
@@ -84,5 +87,22 @@ class UserController
     public function roles(): JsonResponse
     {
         return response()->json(['data' => Role::query()->orderBy('name')->pluck('name')]);
+    }
+
+    /**
+     * Whitelisted server-side sorting. Unknown columns fall back to newest
+     * accounts first.
+     */
+    private function applySort(Builder $query, Request $request): void
+    {
+        $sortBy = (string) $request->query('sort_by', 'id');
+        $dir = $request->query('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        match ($sortBy) {
+            'name' => $query->orderBy('name', $dir),
+            'phone' => $query->orderBy('phone', $dir),
+            'created_at' => $query->orderBy('created_at', $dir),
+            default => $query->orderByDesc('id'),
+        };
     }
 }

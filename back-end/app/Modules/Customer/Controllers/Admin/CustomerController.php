@@ -55,7 +55,9 @@ class CustomerController
 
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
-        $customers = $query->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $this->applySort($query, $request);
+
+        $customers = $query->paginate($perPage)->withQueryString();
 
         return CustomerResource::collection($customers)->response();
     }
@@ -95,5 +97,23 @@ class CustomerController
         $customer->delete();
 
         return response()->json(['message' => 'مشتری حذف شد.']);
+    }
+
+    /**
+     * Whitelisted server-side sorting. Only known columns can be ordered by;
+     * everything else falls back to newest-first.
+     */
+    private function applySort(Builder $query, Request $request): void
+    {
+        $sortBy = (string) $request->query('sort_by', 'id');
+        $dir = $request->query('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        match ($sortBy) {
+            'name' => $query->orderBy('last_name', $dir)->orderBy('first_name', $dir),
+            'file_number' => $query->orderBy('file_number', $dir),
+            'national_id' => $query->orderBy('national_id', $dir),
+            'created_at' => $query->orderBy('created_at', $dir),
+            default => $query->orderByDesc('id'),
+        };
     }
 }

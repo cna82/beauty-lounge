@@ -52,7 +52,7 @@ final class AvailabilityEngine
             return AvailabilityResult::unavailable(AvailabilityUnavailableReason::ClosedDay);
         }
 
-        $workingHours = self::normalizeIntervals($input['working_hours'] ?? []);
+        $workingHours = self::normalizeIntervals($input['working_hours']);
         if ($workingHours === []) {
             return AvailabilityResult::unavailable(AvailabilityUnavailableReason::NoWorkingHours);
         }
@@ -164,8 +164,8 @@ final class AvailabilityEngine
         $normalized = [];
 
         foreach ($intervals as $interval) {
-            $start = TimeOfDay::normalize($interval['start_time'] ?? null);
-            $end = TimeOfDay::normalize($interval['end_time'] ?? null);
+            $start = TimeOfDay::normalize($interval['start_time']);
+            $end = TimeOfDay::normalize($interval['end_time']);
 
             if ($start === null || $end === null) {
                 continue;

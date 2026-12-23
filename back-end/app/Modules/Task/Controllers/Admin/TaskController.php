@@ -30,13 +30,13 @@ class TaskController
         if (($assigneeId = $request->integer('assignee_id')) > 0) {
             $query->where('assignee_id', $assigneeId);
         }
-        if ($status = $request->query('status')) {
+        if (($status = $request->query('status')) && is_string($status) && in_array($status, TaskStatus::values(), true)) {
             $query->where('status', $status);
         }
-        if ($priority = $request->query('priority')) {
+        if (($priority = $request->query('priority')) && is_string($priority) && in_array($priority, TaskPriority::values(), true)) {
             $query->where('priority', $priority);
         }
-        if ($recurrence = $request->query('recurrence')) {
+        if (($recurrence = $request->query('recurrence')) && is_string($recurrence) && in_array($recurrence, TaskRecurrence::values(), true)) {
             $query->where('recurrence', $recurrence);
         }
         if ($from = $request->query('from')) {
@@ -56,11 +56,9 @@ class TaskController
 
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
+        $this->applySort($query, $request);
+
         $tasks = $query
-            ->orderBy('due_date')
-            ->orderByRaw('due_time is null')
-            ->orderBy('due_time')
-            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
@@ -143,5 +141,24 @@ class TaskController
                 ->map(fn (TaskPriority $priority): array => ['value' => $priority->value, 'label' => $priority->label()])
                 ->values(),
         ]);
+    }
+
+    /**
+     * Whitelisted server-side sorting. Unknown columns fall back to the
+     * earliest due date first.
+     */
+    private function applySort(Builder $query, Request $request): void
+    {
+        $sortBy = (string) $request->query('sort_by', 'due_date');
+        $dir = $request->query('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        match ($sortBy) {
+            'due_date' => $query->orderBy('due_date', $dir)->orderByRaw('due_time is null')->orderBy('due_time', $dir)->orderByDesc('id'),
+            'title' => $query->orderBy('title', $dir),
+            'status' => $query->orderBy('status', $dir)->orderBy('due_date'),
+            'priority' => $query->orderBy('priority', $dir)->orderBy('due_date'),
+            'created_at' => $query->orderBy('created_at', $dir),
+            default => $query->orderBy('due_date')->orderByRaw('due_time is null')->orderBy('due_time')->orderByDesc('id'),
+        };
     }
 }

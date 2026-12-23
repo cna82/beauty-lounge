@@ -23,7 +23,7 @@ class BookingRequestResource extends JsonResource
             'service_name' => $this->service_name,
             'name' => $this->name,
             'phone' => $this->phone,
-            'preferred_date' => $this->preferred_date?->toDateString(),
+            'preferred_date' => $this->preferred_date->toDateString(),
             'preferred_date_jalali' => Jalali::format($this->preferred_date),
             'preferred_time' => $this->preferred_time,
             'notes' => $this->notes,

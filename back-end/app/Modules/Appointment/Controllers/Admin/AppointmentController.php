@@ -2,6 +2,7 @@
 
 namespace App\Modules\Appointment\Controllers\Admin;
 
+use App\Modules\Appointment\Enums\AppointmentStatus;
 use App\Modules\Appointment\Enums\BookingSource;
 use App\Modules\Appointment\Models\Appointment;
 use App\Modules\Appointment\Requests\StoreAppointmentRequest;
@@ -34,10 +35,10 @@ class AppointmentController
         if (($operatorId = $request->integer('operator_id')) > 0) {
             $query->where('operator_id', $operatorId);
         }
-        if (($status = $request->query('status')) && is_string($status)) {
+        if (($status = $request->query('status')) && is_string($status) && in_array($status, AppointmentStatus::values(), true)) {
             $query->where('status', $status);
         }
-        if (($source = $request->query('booking_source')) && is_string($source)) {
+        if (($source = $request->query('booking_source')) && is_string($source) && in_array($source, BookingSource::values(), true)) {
             $query->where('booking_source', $source);
         }
         if ($from = $request->query('from')) {
@@ -55,9 +56,10 @@ class AppointmentController
         }
 
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        $this->applySort($query, $request);
+
         $appointments = $query
-            ->orderByDesc('appointment_date')
-            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
@@ -107,5 +109,24 @@ class AppointmentController
         $appointment->delete();
 
         return response()->json(['message' => 'نوبت حذف شد.']);
+    }
+
+    /**
+     * Whitelisted server-side sorting. Unknown columns fall back to the
+     * newest appointment date first.
+     */
+    private function applySort(Builder $query, Request $request): void
+    {
+        $sortBy = (string) $request->query('sort_by', 'appointment_date');
+        $dir = $request->query('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        match ($sortBy) {
+            'appointment_date' => $query->orderBy('appointment_date', $dir)->orderBy('start_time', $dir)->orderBy('id', $dir),
+            'start_time' => $query->orderBy('start_time', $dir)->orderBy('appointment_date', $dir),
+            'status' => $query->orderBy('status', $dir)->orderByDesc('appointment_date'),
+            'total_amount' => $query->orderBy('total_amount', $dir)->orderByDesc('appointment_date'),
+            'created_at' => $query->orderBy('created_at', $dir)->orderByDesc('id'),
+            default => $query->orderByDesc('appointment_date')->orderByDesc('id'),
+        };
     }
 }

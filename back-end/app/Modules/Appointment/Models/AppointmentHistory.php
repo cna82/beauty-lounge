@@ -43,7 +43,7 @@ class AppointmentHistory extends Model
     }
 
     /**
-     * @return Attribute<Carbon, string|null>
+     * @return Attribute<Carbon|null, string|null>
      */
     protected function oldDate(): Attribute
     {
@@ -51,7 +51,7 @@ class AppointmentHistory extends Model
     }
 
     /**
-     * @return Attribute<Carbon, string|null>
+     * @return Attribute<Carbon|null, string|null>
      */
     protected function newDate(): Attribute
     {
@@ -59,7 +59,7 @@ class AppointmentHistory extends Model
     }
 
     /**
-     * @return Attribute<Carbon, string|null>
+     * @return Attribute<Carbon|null, string|null>
      */
     private static function dateOnlyAttribute(): Attribute
     {

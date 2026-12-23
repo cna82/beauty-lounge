@@ -230,7 +230,7 @@ class AppointmentService
 
             $newEnd = TimeOfDay::addMinutes($newStart, $durationMinutes);
             $scheduleChanged = $newDate !== $oldDate || $newStart !== $oldStart || $newEnd !== $oldEnd;
-            $hasChanges = $scheduleChanged || $operatorDiffers || $servicesChanged || $lineChanged;
+            $hasChanges = $scheduleChanged || $operatorDiffers || $servicesChanged;
 
             if ($hasChanges && $fresh->status !== AppointmentStatus::Booked) {
                 throw new HttpException(409, 'فقط نوبت‌های رزرو شده قابل ویرایش زمان یا خدمات هستند.');

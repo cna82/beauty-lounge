@@ -24,6 +24,14 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon|null $deposit_date
  * @property AppointmentStatus $status
  * @property BookingSource $booking_source
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $reminder_sent_at
+ * @property Carbon|null $completion_nudge_sent_at
+ * @property bool $hidden_from_admin_list
+ * @property bool $apply_deposit
+ * @property int $total_amount
+ * @property int $deposit_amount
  */
 #[Fillable([
     'customer_id',
@@ -79,11 +87,16 @@ class Appointment extends Model
      */
     protected function appointmentDate(): Attribute
     {
-        return self::dateOnlyAttribute();
+        return Attribute::make(
+            get: static fn (string $value): Carbon => Carbon::parse($value)->startOfDay(),
+            set: static fn (mixed $value): ?string => $value === null || $value === ''
+                ? null
+                : Carbon::parse($value)->toDateString(),
+        );
     }
 
     /**
-     * @return Attribute<Carbon, string|null>
+     * @return Attribute<Carbon|null, string|null>
      */
     protected function depositDate(): Attribute
     {
@@ -91,7 +104,7 @@ class Appointment extends Model
     }
 
     /**
-     * @return Attribute<Carbon, string|null>
+     * @return Attribute<Carbon|null, string|null>
      */
     private static function dateOnlyAttribute(): Attribute
     {
@@ -130,7 +143,7 @@ class Appointment extends Model
     }
 
     /**
-     * @return BelongsTo<Personnel, $this>
+     * @return BelongsToMany<Service, $this>
      */
     public function services(): BelongsToMany
     {

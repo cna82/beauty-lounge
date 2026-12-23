@@ -6,7 +6,22 @@ use Database\Factories\BookingRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $service
+ * @property string|null $service_name
+ * @property string $name
+ * @property string $phone
+ * @property Carbon $preferred_date
+ * @property string $preferred_time
+ * @property string|null $notes
+ * @property string $status
+ * @property bool $is_read
+ * @property Carbon|null $read_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 #[Fillable([
     'service',
     'service_name',

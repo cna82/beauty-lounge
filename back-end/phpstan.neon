@@ -6,5 +6,6 @@ parameters:
         - app
         - routes
         - config
-        - database
+        - database/factories
+        - database/seeders
     level: 5

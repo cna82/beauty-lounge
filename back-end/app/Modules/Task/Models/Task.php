@@ -11,7 +11,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $title
+ * @property string|null $description
+ * @property int $assignee_id
+ * @property int|null $created_by_id
+ * @property Carbon $due_date
+ * @property string|null $due_time
+ * @property TaskRecurrence $recurrence
+ * @property TaskPriority $priority
+ * @property TaskStatus $status
+ * @property Carbon|null $completed_at
+ * @property int|null $completed_by_id
+ * @property int|null $source_task_id
+ * @property string|null $notes
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 #[Fillable([
     'title',
     'description',
@@ -88,16 +106,12 @@ class Task extends Model
     /** Recurring templates are the tasks that were not generated themselves. */
     public function isTemplate(): bool
     {
-        return $this->source_task_id === null && ($this->recurrence?->repeats() ?? false);
+        return $this->source_task_id === null && $this->recurrence->repeats();
     }
 
     public function isOverdue(): bool
     {
-        $status = $this->status ?? TaskStatus::Pending;
-
-        return $status->isOpen()
-            && $this->due_date !== null
-            && $this->due_date->isBefore(now()->startOfDay());
+        return $this->status->isOpen() && $this->due_date->isBefore(now()->startOfDay());
     }
 
     /**

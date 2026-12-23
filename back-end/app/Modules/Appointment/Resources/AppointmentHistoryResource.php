@@ -19,8 +19,8 @@ class AppointmentHistoryResource extends JsonResource
         return [
             'id' => $this->id,
             'appointment_id' => $this->appointment_id,
-            'action' => $this->action?->value,
-            'action_label' => $this->action?->label(),
+            'action' => $this->action->value,
+            'action_label' => $this->action->label(),
             'actor_user_id' => $this->actor_user_id,
             'actor' => $this->whenLoaded('actor', fn () => $this->actor ? [
                 'id' => $this->actor->id,

@@ -46,7 +46,9 @@ class VisitController
 
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
-        $visits = $query->orderByDesc('performed_at')->paginate($perPage)->withQueryString();
+        $this->applySort($query, $request);
+
+        $visits = $query->paginate($perPage)->withQueryString();
 
         return VisitResource::collection($visits)->response();
     }
@@ -77,5 +79,24 @@ class VisitController
         $visit->delete();
 
         return response()->json(['message' => 'خدمت حذف شد.']);
+    }
+
+    /**
+     * Whitelisted server-side sorting. Unknown columns fall back to the most
+     * recent visit first.
+     */
+    private function applySort(Builder $query, Request $request): void
+    {
+        $sortBy = (string) $request->query('sort_by', 'performed_at');
+        $dir = $request->query('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        match ($sortBy) {
+            'performed_at' => $query->orderBy('performed_at', $dir)->orderBy('id', $dir),
+            'price' => $query->orderBy('price', $dir)->orderByDesc('performed_at'),
+            'material_cost' => $query->orderBy('material_cost', $dir)->orderByDesc('performed_at'),
+            'profit' => $query->orderByRaw("price - material_cost {$dir}")->orderByDesc('performed_at'),
+            'created_at' => $query->orderBy('created_at', $dir),
+            default => $query->orderByDesc('performed_at'),
+        };
     }
 }
