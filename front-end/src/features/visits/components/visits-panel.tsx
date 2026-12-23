@@ -30,6 +30,7 @@ export function VisitsPanel() {
   const [lineId, setLineId] = useState(0);
   const [preset, setPreset] = useState<DateRangePreset>("month");
   const [range, setRange] = useState<DateRange>(() => presetRange("month", { from: "", to: "" }));
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" } | null>(null);
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: lines } = useServiceLines();
@@ -40,6 +41,8 @@ export function VisitsPanel() {
     service_line_id: lineId || undefined,
     from: range.from || undefined,
     to: range.to || undefined,
+    sort_by: sort?.by,
+    sort_dir: sort?.dir,
   });
   const remove = useDeleteVisit();
   const [deleting, setDeleting] = useState<Visit | null>(null);
@@ -91,11 +94,13 @@ export function VisitsPanel() {
     {
       key: "price",
       header: "دریافتی",
+      sortKey: "price",
       render: (row) => <span className="font-medium tabular">{formatToman(row.price)}</span>,
     },
     {
       key: "material_cost",
       header: "هزینهٔ مصرفی",
+      sortKey: "material_cost",
       hideOnTablet: true,
       render: (row) => (
         <span className="text-muted-foreground tabular">{formatToman(row.material_cost)}</span>
@@ -104,6 +109,7 @@ export function VisitsPanel() {
     {
       key: "profit",
       header: "سود",
+      sortKey: "profit",
       render: (row) => (
         <span className="font-medium text-primary tabular">{formatToman(row.profit)}</span>
       ),
@@ -111,6 +117,7 @@ export function VisitsPanel() {
     {
       key: "performed_at",
       header: "تاریخ و ساعت",
+      sortKey: "performed_at",
       render: (row) => (
         <span className="text-muted-foreground tabular">
           {formatJalaliDateTime(row.performed_at)}
@@ -183,6 +190,11 @@ export function VisitsPanel() {
 
       <DataTable
         densityToggle
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
         title="فهرست خدمات"
         toolbar={
           <>

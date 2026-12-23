@@ -1,6 +1,7 @@
 import { toJalaali } from "jalaali-js";
 
 const faNumberFormatter = new Intl.NumberFormat("fa-IR");
+const faCompactFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
 
 /** Format a number with Persian digits (e.g. 1,250). */
 export function formatNumber(value: number): string {
@@ -10,6 +11,23 @@ export function formatNumber(value: number): string {
 /** Format a Toman amount with Persian digits. */
 export function formatToman(value: number): string {
   return `${faNumberFormatter.format(value)} تومان`;
+}
+
+/**
+ * Compact Persian number for chart axes, e.g. 12_500_000 → «۱۲٫۵ میلیون».
+ * Tooltips keep the full amount — only axis ticks are abbreviated.
+ */
+export function formatCompactNumber(value: number): string {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? "−" : "";
+  const scaled = (divisor: number, suffix: string): string =>
+    `${sign}${faCompactFormatter.format(abs / divisor)} ${suffix}`;
+
+  if (abs >= 1_000_000_000) return scaled(1_000_000_000, "میلیارد");
+  if (abs >= 1_000_000) return scaled(1_000_000, "میلیون");
+  if (abs >= 1_000) return scaled(1_000, "هزار");
+
+  return formatNumber(value);
 }
 
 /**

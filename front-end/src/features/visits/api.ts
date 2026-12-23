@@ -8,6 +8,8 @@ export type VisitListParams = {
   service_line_id?: number;
   from?: string;
   to?: string;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
 };
 
 export async function listVisits(params: VisitListParams): Promise<Paginated<Visit>> {

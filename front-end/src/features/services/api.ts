@@ -32,6 +32,8 @@ export type ServiceListParams = {
   search?: string;
   service_line_id?: number;
   is_active?: boolean;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
 };
 
 export async function listServices(params: ServiceListParams): Promise<Paginated<Service>> {

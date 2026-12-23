@@ -12,6 +12,8 @@ export type CustomerListParams = {
   referrer?: string;
   birth_date_from?: string;
   birth_date_to?: string;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
 };
 
 export async function listCustomers(params: CustomerListParams): Promise<Paginated<Customer>> {

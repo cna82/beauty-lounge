@@ -22,6 +22,18 @@ export type ApiErrorBody = {
   errors?: Record<string, string[]>;
 };
 
+/** Non-technical Persian fallback per HTTP status, used when the server sent
+ * no message of its own. Kept next to the transport-level cases so callers
+ * always end up with something actionable. */
+const statusMessages: Record<number, string> = {
+  401: "نشست شما به پایان رسیده است. لطفاً دوباره وارد شوید.",
+  403: "شما به این بخش دسترسی ندارید.",
+  404: "مورد درخواستی پیدا نشد.",
+  409: "این داده هم‌زمان در جای دیگری تغییر کرده است. لطفاً صفحه را تازه‌سازی کنید.",
+  419: "اعتبار نشست منقضی شده است. لطفاً دوباره تلاش کنید.",
+  429: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.",
+};
+
 /** Normalize any thrown error into a user-facing Persian message. */
 export function getApiErrorMessage(
   error: unknown,
@@ -43,6 +55,10 @@ export function getApiErrorMessage(
 
       return "ارتباط با سرور برقرار نشد.";
     }
+
+    const status = error.response.status;
+    if (status in statusMessages) return statusMessages[status];
+    if (status >= 500) return "خطای داخلی سرور رخ داد. لطفاً کمی بعد دوباره تلاش کنید.";
   }
 
   return fallback;

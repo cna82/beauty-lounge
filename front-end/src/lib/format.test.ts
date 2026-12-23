@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatJalaliDate, formatNumber, formatToman, toJalaliParts } from "./format";
+import {
+  formatCompactNumber,
+  formatJalaliDate,
+  formatNumber,
+  formatToman,
+  toJalaliParts,
+} from "./format";
 
 describe("format helpers", () => {
   it("formats numbers with Persian digits", () => {
@@ -22,5 +28,12 @@ describe("format helpers", () => {
 
   it("returns Jalali date parts", () => {
     expect(toJalaliParts(new Date(2024, 2, 20))).toEqual({ jy: 1403, jm: 1, jd: 1 });
+  });
+
+  it("abbreviates large numbers for chart axes with Persian units", () => {
+    expect(formatCompactNumber(12_500_000)).toBe("۱۲٫۵ میلیون");
+    expect(formatCompactNumber(2_000_000_000)).toBe("۲ میلیارد");
+    expect(formatCompactNumber(125_000)).toBe("۱۲۵ هزار");
+    expect(formatCompactNumber(950)).toBe(formatNumber(950));
   });
 });

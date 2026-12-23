@@ -21,6 +21,7 @@ export function UsersPanel() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" } | null>(null);
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: roles } = useRoles();
@@ -29,6 +30,8 @@ export function UsersPanel() {
     per_page: 10,
     search: debouncedSearch || undefined,
     role: role || undefined,
+    sort_by: sort?.by,
+    sort_dir: sort?.dir,
   });
   const remove = useDeleteUser();
 
@@ -38,12 +41,14 @@ export function UsersPanel() {
     {
       key: "name",
       header: "نام",
+      sortKey: "name",
       cardRole: "title",
       render: (row) => <span className="font-medium">{row.name ?? "—"}</span>,
     },
     {
       key: "phone",
       header: "شماره موبایل",
+      sortKey: "phone",
       render: (row) => (
         <bdi dir="ltr" className="tabular">
           {row.phone}
@@ -66,6 +71,7 @@ export function UsersPanel() {
     {
       key: "created_at",
       header: "تاریخ عضویت",
+      sortKey: "created_at",
       hideOnTablet: true,
       render: (row) =>
         row.created_at ? (
@@ -130,6 +136,11 @@ export function UsersPanel() {
 
       <DataTable
         densityToggle
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
         title="فهرست کاربران"
         toolbar={
           <>

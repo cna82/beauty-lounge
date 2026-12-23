@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Inbox, Rows2, Rows3 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Inbox, Rows2, Rows3 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -16,11 +16,17 @@ import { ErrorState } from "@/components/states/error-state";
 import { TableRowsSkeleton } from "@/components/states/loading-skeletons";
 import { cn } from "@/lib/utils";
 
+export type SortDir = "asc" | "desc";
+
+export type SortState = { by: string; dir: SortDir };
+
 export type Column<T> = {
   key: string;
   header: React.ReactNode;
   className?: string;
   render: (row: T) => React.ReactNode;
+  /** When set, the header becomes a server-sort control with this API value. */
+  sortKey?: string;
   /**
    * Mobile card role. Defaults: first titled column becomes the card title,
    * the rest become label/value detail rows, and header-less columns (actions)
@@ -70,6 +76,8 @@ export function DataTable<T>({
   onRowClick,
   stickyHeader = true,
   densityToggle = false,
+  sort,
+  onSortChange,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -85,6 +93,10 @@ export function DataTable<T>({
   onRowClick?: (row: T) => void;
   stickyHeader?: boolean;
   densityToggle?: boolean;
+  /** Current server-side sort; null/undefined means the API default. */
+  sort?: SortState | null;
+  /** Called when the user toggles a sortable header. */
+  onSortChange?: (sort: SortState) => void;
 }) {
   const { title: cardTitle, details, actions } = resolveCardLayout(columns);
   const showEmpty = !loading && !error && rows.length === 0;
@@ -148,18 +160,63 @@ export function DataTable<T>({
         >
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              {columns.map((column) => (
-                <TableHead
-                  key={column.key}
-                  className={cn(
-                    column.className,
-                    hideOnTabletClass(column),
-                    stickyHeader && "sticky top-0 z-[1]",
-                  )}
-                >
-                  {column.header}
-                </TableHead>
-              ))}
+              {columns.map((column) => {
+                const active = column.sortKey !== undefined && sort?.by === column.sortKey;
+                const dir = active ? sort.dir : undefined;
+
+                return (
+                  <TableHead
+                    key={column.key}
+                    aria-sort={
+                      active
+                        ? dir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : column.sortKey
+                          ? "none"
+                          : undefined
+                    }
+                    className={cn(
+                      column.className,
+                      hideOnTabletClass(column),
+                      stickyHeader && "sticky top-0 z-[1]",
+                    )}
+                  >
+                    {column.sortKey && onSortChange ? (
+                      <button
+                        type="button"
+                        aria-label={`مرتب‌سازی بر اساس ${typeof column.header === "string" ? column.header : column.sortKey}`}
+                        onClick={() => {
+                          if (active && dir === "asc") {
+                            onSortChange({ by: column.sortKey!, dir: "desc" });
+                          } else if (active && dir === "desc") {
+                            onSortChange({ by: column.sortKey!, dir: "asc" });
+                          } else {
+                            onSortChange({ by: column.sortKey!, dir: "asc" });
+                          }
+                        }}
+                        className="group/sort inline-flex items-center gap-1 rounded-sm text-start transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+                      >
+                        {column.header}
+                        {active ? (
+                          dir === "asc" ? (
+                            <ArrowUp className="size-3.5 text-primary" aria-hidden="true" />
+                          ) : (
+                            <ArrowDown className="size-3.5 text-primary" aria-hidden="true" />
+                          )
+                        ) : (
+                          <ArrowUpDown
+                            className="size-3.5 text-muted-foreground/60 opacity-0 transition-opacity group-hover/sort:opacity-100"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    ) : (
+                      column.header
+                    )}
+                  </TableHead>
+                );
+              })}
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -25,6 +25,8 @@ export type AppointmentListParams = {
   search?: string;
   from?: string;
   to?: string;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
 };
 
 function buildAvailabilityQuery(params: AvailabilityParams): string {

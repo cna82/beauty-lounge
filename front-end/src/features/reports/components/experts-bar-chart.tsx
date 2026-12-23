@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatNumber, formatToman } from "@/lib/format";
+import { formatCompactNumber, formatNumber, formatToman } from "@/lib/format";
 import type { ExpertReport } from "../types";
 
 type TooltipPayloadItem = { payload?: ExpertReport };
@@ -66,7 +66,7 @@ export function ExpertsBarChart({ experts }: { experts: ExpertReport[] }) {
           <CartesianGrid strokeDasharray="4 4" horizontal={false} stroke="var(--border)" />
           <XAxis
             type="number"
-            tickFormatter={(value: number) => formatNumber(value)}
+            tickFormatter={(value: number) => formatCompactNumber(value)}
             tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
             axisLine={false}
             tickLine={false}

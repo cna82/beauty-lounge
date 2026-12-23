@@ -4,9 +4,11 @@ import {
   Briefcase,
   CalendarClock,
   CalendarDays,
+  CalendarPlus,
   ClipboardList,
   LayoutDashboard,
   ListChecks,
+  MessageSquareText,
   Settings,
   Sparkles,
   UserRound,
@@ -80,6 +82,24 @@ export const adminNavSections: NavSection[] = [
       },
       { href: "/admin/customers", label: "مشتریان", icon: UserRound, keywords: "پرونده مشتری" },
       { href: "/admin/users", label: "کاربران", icon: Users, keywords: "نقش دسترسی" },
+    ],
+  },
+  {
+    id: "inbox",
+    label: "دریافتی‌ها",
+    items: [
+      {
+        href: "/admin/inbox",
+        label: "پیام‌های تماس",
+        icon: MessageSquareText,
+        keywords: "تماس صندوق پیام contact فرم",
+      },
+      {
+        href: "/admin/inbox/bookings",
+        label: "درخواست‌های رزرو",
+        icon: CalendarPlus,
+        keywords: "رزرو نوبت booking صندوق",
+      },
     ],
   },
   {

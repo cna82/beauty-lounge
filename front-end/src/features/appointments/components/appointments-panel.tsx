@@ -46,6 +46,7 @@ export function AppointmentsPanel() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" } | null>(null);
 
   const debouncedSearch = useDebouncedValue(search, 350);
   const { data: lines } = useServiceLines();
@@ -61,6 +62,8 @@ export function AppointmentsPanel() {
     operator_id: operatorId || undefined,
     from: from || undefined,
     to: to || undefined,
+    sort_by: sort?.by,
+    sort_dir: sort?.dir,
   });
 
   function resetToFirstPage() {
@@ -138,6 +141,7 @@ export function AppointmentsPanel() {
     {
       key: "date",
       header: "تاریخ و ساعت",
+      sortKey: "appointment_date",
       render: (row) => (
         <div className="flex flex-col gap-0.5">
           <span className="font-medium">{formatJalaliShort(row.appointment_date)}</span>
@@ -198,6 +202,7 @@ export function AppointmentsPanel() {
     {
       key: "status",
       header: "وضعیت",
+      sortKey: "status",
       render: (row) => (
         <Badge variant={STATUS_VARIANTS[row.status] ?? "muted"}>
           {row.status_label ?? STATUS_LABELS[row.status] ?? row.status}
@@ -216,6 +221,7 @@ export function AppointmentsPanel() {
     {
       key: "amount",
       header: "مبلغ",
+      sortKey: "total_amount",
       hideOnTablet: true,
       render: (row) => (
         <div className="flex flex-col gap-0.5 text-caption">
@@ -259,6 +265,11 @@ export function AppointmentsPanel() {
 
       <DataTable
         densityToggle
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          resetToFirstPage();
+        }}
         title="فهرست نوبت‌ها"
         toolbar={
           <>

@@ -6,6 +6,8 @@ export type UserListParams = {
   per_page?: number;
   search?: string;
   role?: string;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
 };
 
 export async function listUsers(params: UserListParams): Promise<Paginated<User>> {

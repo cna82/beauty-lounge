@@ -20,6 +20,7 @@ export function ServicesSection() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [lineId, setLineId] = useState(0);
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" } | null>(null);
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: lines } = useServiceLines();
@@ -28,6 +29,8 @@ export function ServicesSection() {
     per_page: 10,
     search: debouncedSearch || undefined,
     service_line_id: lineId || undefined,
+    sort_by: sort?.by,
+    sort_dir: sort?.dir,
   });
   const remove = useDeleteService();
   const [deleting, setDeleting] = useState<Service | null>(null);
@@ -36,6 +39,7 @@ export function ServicesSection() {
     {
       key: "name",
       header: "نام سرویس",
+      sortKey: "name",
       cardRole: "title",
       render: (row) => <span className="font-medium">{row.name}</span>,
     },
@@ -52,6 +56,7 @@ export function ServicesSection() {
     {
       key: "duration",
       header: "مدت",
+      sortKey: "duration_minutes",
       render: (row) => (
         <span className="text-muted-foreground tabular">
           {formatNumber(row.duration_minutes)} دقیقه
@@ -61,11 +66,13 @@ export function ServicesSection() {
     {
       key: "price",
       header: "قیمت",
+      sortKey: "price",
       render: (row) => <span className="font-medium tabular">{formatToman(row.price)}</span>,
     },
     {
       key: "is_active",
       header: "وضعیت",
+      sortKey: "is_active",
       render: (row) =>
         row.is_active ? (
           <Badge variant="success">فعال</Badge>
@@ -117,6 +124,11 @@ export function ServicesSection() {
     <div className="space-y-4">
       <DataTable
         densityToggle
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
         title="فهرست سرویس‌ها"
         toolbar={
           <>

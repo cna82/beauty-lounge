@@ -35,6 +35,7 @@ export function TasksPanel() {
   const [status, setStatus] = useState<TaskStatus | "">("");
   const [scope, setScope] = useState<Scope>("all");
   const [deleting, setDeleting] = useState<Task | null>(null);
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" } | null>(null);
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data: meta } = useTaskMeta();
@@ -45,6 +46,8 @@ export function TasksPanel() {
     assignee_id: assigneeId || undefined,
     status: status || undefined,
     scope: scope === "all" ? undefined : scope,
+    sort_by: sort?.by,
+    sort_dir: sort?.dir,
   });
   const update = useUpdateTask();
   const remove = useDeleteTask();
@@ -53,6 +56,7 @@ export function TasksPanel() {
     {
       key: "title",
       header: "وظیفه",
+      sortKey: "title",
       cardRole: "title",
       render: (row) => (
         <span className="flex flex-col gap-0.5">
@@ -73,6 +77,7 @@ export function TasksPanel() {
     {
       key: "due",
       header: "سررسید",
+      sortKey: "due_date",
       render: (row) => (
         <span className="flex flex-col gap-0.5">
           <span className="tabular">{formatJalaliDate(row.due_date, { dateStyle: "short" })}</span>
@@ -98,6 +103,7 @@ export function TasksPanel() {
     {
       key: "status",
       header: "وضعیت",
+      sortKey: "status",
       render: (row) => (
         <span className="flex items-center gap-1.5">
           <Badge variant={STATUS_TONES[row.status]}>{row.status_label}</Badge>
@@ -193,6 +199,11 @@ export function TasksPanel() {
 
       <DataTable
         densityToggle
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          setPage(1);
+        }}
         title="فهرست وظایف"
         toolbar={
           <>

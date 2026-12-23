@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { pwaConfig } from "@/config/pwa";
@@ -12,7 +11,6 @@ import { pwaConfig } from "@/config/pwa";
  *  · Vazirmatn — body + dense UI + tables (Persian-first)
  *  · Estedad    — Persian display/headings
  *  · Cormorant  — Latin brand wordmark only
- *  · Geist Mono — codes, ids, mono numerics
  *
  * `preload` is limited to the two faces used above the fold to keep the
  * critical path light.
@@ -96,7 +94,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="fa"
       dir="rtl"
       suppressHydrationWarning
-      className={`${vazirmatn.variable} ${estedadArabic.variable} ${estedadLatin.variable} ${cormorant.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${vazirmatn.variable} ${estedadArabic.variable} ${estedadLatin.variable} ${cormorant.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background">
         <Providers>{children}</Providers>

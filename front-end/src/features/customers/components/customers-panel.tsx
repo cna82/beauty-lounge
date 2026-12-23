@@ -33,6 +33,7 @@ export function CustomersPanel() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 350);
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" } | null>(null);
 
   const { data: lines } = useServiceLines();
   const { data, isLoading, isError, refetch } = useCustomers({
@@ -46,6 +47,8 @@ export function CustomersPanel() {
     referrer: referrer || undefined,
     birth_date_from: birthFrom || undefined,
     birth_date_to: birthTo || undefined,
+    sort_by: sort?.by,
+    sort_dir: sort?.dir,
   });
   const remove = useDeleteCustomer();
 
@@ -134,6 +137,7 @@ export function CustomersPanel() {
     {
       key: "file_number",
       header: "پرونده",
+      sortKey: "file_number",
       render: (row) => (
         <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground tabular">
           {row.file_number}
@@ -143,12 +147,14 @@ export function CustomersPanel() {
     {
       key: "name",
       header: "نام و نام خانوادگی",
+      sortKey: "name",
       cardRole: "title",
       render: (row) => <span className="font-medium">{row.full_name}</span>,
     },
     {
       key: "national_id",
       header: "کد ملی",
+      sortKey: "national_id",
       render: (row) => (
         <bdi dir="ltr" className="text-muted-foreground tabular">
           {row.national_id ?? "—"}
@@ -248,6 +254,11 @@ export function CustomersPanel() {
 
       <DataTable
         densityToggle
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next);
+          resetToFirstPage();
+        }}
         title="فهرست مشتریان"
         toolbar={
           <>

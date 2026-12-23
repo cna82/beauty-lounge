@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatJalaliDate, formatNumber, formatToman } from "@/lib/format";
+import { formatCompactNumber, formatJalaliDate, formatNumber, formatToman } from "@/lib/format";
 import type { Granularity, TrendPoint } from "../types";
 
 function labelFor(period: string, granularity: Granularity): string {
@@ -119,7 +119,7 @@ export function TrendChart({
           <YAxis
             yAxisId="rev"
             orientation="right"
-            tickFormatter={(value: number) => formatNumber(value)}
+            tickFormatter={(value: number) => formatCompactNumber(value)}
             tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
             axisLine={false}
             tickLine={false}

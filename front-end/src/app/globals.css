@@ -89,13 +89,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Typography: Vazirmatn body · Estedad display · Cormorant Latin · Geist mono */
+  /* Typography: Vazirmatn body · Estedad display · Cormorant Latin · */
   --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
   --font-heading:
     var(--font-estedad-ar), var(--font-estedad-latin), var(--font-vazirmatn), ui-sans-serif,
     system-ui, sans-serif;
   --font-latin: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
 
   /* Shape: 0.75rem controls · 1rem cards */
   --radius-sm: calc(var(--radius) - 4px);

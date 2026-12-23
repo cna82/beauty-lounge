@@ -65,6 +65,8 @@ export type TaskListParams = {
   from?: string;
   to?: string;
   scope?: "today" | "upcoming" | "overdue" | "open";
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
 };
 
 export type MyTaskListParams = {
