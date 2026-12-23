@@ -4,13 +4,11 @@ import {
   ArrowUpLeft,
   CalendarCheck,
   Check,
-  Clock,
   Compass,
   Heart,
   MessageCircle,
   Phone,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { featuredServices, serviceDisclaimer } from "@/config/services";
@@ -83,18 +81,6 @@ export default function HomePage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="blob bg-sage-soft/60 absolute start-[8%] -top-32 size-[26rem] blur-3xl" />
           <div className="blob bg-champagne-soft/50 absolute end-[-6rem] bottom-[-6rem] size-[22rem] blur-3xl" />
-          <svg
-            className="text-ink/[0.035] absolute inset-0 h-full w-full"
-            aria-hidden="true"
-            fill="none"
-          >
-            <defs>
-              <pattern id="hero-grid" width="72" height="72" patternUnits="userSpaceOnUse">
-                <path d="M72 0H0v72" stroke="currentColor" strokeWidth="0.6" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#hero-grid)" />
-          </svg>
           <Botanicals className="absolute -end-16 top-24 h-[26rem] w-auto opacity-50 md:h-[34rem]" />
         </div>
 
@@ -185,44 +171,6 @@ export default function HomePage() {
             <div className="hero-rise" style={{ "--d": 2 } as React.CSSProperties}>
               <HeroArt />
             </div>
-
-            <div className="absolute start-0 top-[16%] hidden -translate-x-2 sm:block">
-              <div className="float-card border-ink/8 bg-paper/85 flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-[0_20px_40px_-28px_rgba(23,59,49,0.55)] backdrop-blur-md">
-                <span className="bg-champagne-soft flex size-8 items-center justify-center rounded-full text-gold-foreground">
-                  <Sparkles aria-hidden="true" className="size-4" />
-                </span>
-                <span className="flex flex-col">
-                  <span className="text-jade-deep text-[0.72rem] font-semibold">سه لاین تخصصی</span>
-                  <span className="text-[0.62rem] text-muted-foreground">لیزر · دکتر · لاغری</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="absolute end-0 bottom-[18%] hidden sm:block">
-              <div className="float-card-slow border-ink/8 bg-paper/85 flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-[0_20px_40px_-28px_rgba(23,59,49,0.55)] backdrop-blur-md">
-                <span className="bg-sage-soft text-jade-deep flex size-8 items-center justify-center rounded-full">
-                  <Clock aria-hidden="true" className="size-4" />
-                </span>
-                <span className="flex flex-col">
-                  <span className="text-jade-deep text-[0.72rem] font-semibold">
-                    وقت کافی برای شما
-                  </span>
-                  <span className="text-[0.62rem] text-muted-foreground">
-                    بدون عجله و هم‌پوشانی
-                  </span>
-                </span>
-              </div>
-            </div>
-
-            <a
-              href="#services"
-              className="scroll-hint absolute start-1/2 -bottom-2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[0.6rem] tracking-[0.2em] text-muted-foreground uppercase md:flex"
-            >
-              <span>کشف کنید</span>
-              <svg viewBox="0 0 12 20" aria-hidden="true" className="h-5 w-3" fill="none">
-                <path d="M6 1v16M2 13l4 4 4-4" stroke="currentColor" strokeWidth="1" />
-              </svg>
-            </a>
           </div>
         </Container>
       </section>
@@ -289,8 +237,8 @@ export default function HomePage() {
                   delay={index * 70}
                   className="border-ink/8 flex items-start gap-3 border-b pb-4 last:border-0"
                 >
-                  <span className="number-badge text-champagne mt-0.5 text-[1.1rem]">
-                    {String(index + 1).padStart(2, "0")}
+                  <span className="bg-sage-soft text-jade mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
+                    <Check aria-hidden="true" className="size-3" />
                   </span>
                   <span className="flex flex-col gap-0.5">
                     <span className="text-jade-deep text-[0.88rem] font-semibold">
@@ -396,9 +344,7 @@ export default function HomePage() {
                       <span className="border-champagne/30 text-champagne flex size-10 items-center justify-center rounded-full border">
                         <Icon aria-hidden="true" className="size-4.5" />
                       </span>
-                      <span className="number-badge text-cream/35 text-[0.95rem]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                      <span aria-hidden="true" className="bg-champagne/45 size-1.5 rounded-full" />
                     </span>
                     <span className="text-cream text-[0.95rem] font-semibold">{item.title}</span>
                     <span className="text-cream/65 text-[0.78rem] leading-7">{item.text}</span>

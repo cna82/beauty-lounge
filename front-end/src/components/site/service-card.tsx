@@ -27,9 +27,7 @@ export function ServiceCard({
           <ServiceIcon name={service.icon} className="size-5" />
         </span>
         {typeof index === "number" ? (
-          <span className="number-badge text-champagne/80 text-[0.9rem]">
-            {String(index + 1).padStart(2, "0")}
-          </span>
+          <span aria-hidden="true" className="bg-champagne/50 size-1.5 rounded-full" />
         ) : (
           <span className="chip chip-gold">{categoryLabel(service.category)}</span>
         )}

@@ -23,7 +23,7 @@ function ServicesMega({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div
       id="services-mega"
-      className="mega-panel border-ink/8 bg-paper absolute start-0 top-[calc(100%+0.5rem)] z-50 w-[min(56rem,calc(100vw-3rem))] overflow-hidden rounded-[1.4rem] border shadow-[0_40px_80px_-40px_rgba(23,59,49,0.45)]"
+      className="mega-panel border-ink/8 bg-paper absolute start-0 top-[calc(100%+0.5rem)] z-50 w-[min(50rem,calc(100vw-2rem))] overflow-hidden rounded-[1.4rem] border shadow-[0_40px_80px_-40px_rgba(23,59,49,0.45)]"
     >
       <div className="grid md:grid-cols-[minmax(0,1fr)_15.5rem]">
         <div className="p-5 md:p-6">
@@ -259,7 +259,6 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
 export function SiteHeader() {
   const [pathname, setPathname] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -277,23 +276,10 @@ export function SiteHeader() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Smart-sticky: hide on scroll down, reveal on scroll up.
+  // Glass background once the page is scrolled (header stays fixed/sticky).
   useEffect(() => {
-    let lastY = window.scrollY;
-    let ticking = false;
-
     const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        setScrolled(y > 12);
-        if (y > 170 && y > lastY + 4) setHidden(true);
-        else if (y < lastY - 4 || y <= 80) setHidden(false);
-        lastY = y;
-        ticking = false;
-      });
+      setScrolled(window.scrollY > 12);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -338,9 +324,9 @@ export function SiteHeader() {
     };
   }, [megaOpen]);
 
-  // Close the drawer if the viewport grows to desktop.
+  // Close the drawer if the viewport grows to desktop (full nav).
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
+    const media = window.matchMedia("(min-width: 1280px)");
     const onChange = () => {
       if (media.matches) setDrawerOpen(false);
     };
@@ -406,31 +392,17 @@ export function SiteHeader() {
 
   return (
     <>
-      <header
-        className="site-header"
-        data-scrolled={scrolled}
-        data-hidden={hidden && !drawerOpen && !megaOpen}
-      >
+      <header className="site-header" data-scrolled={scrolled}>
         <div className="site-container flex h-[4.4rem] items-center justify-between gap-3 md:h-[4.9rem]">
           <SiteLogo />
 
-          <div ref={navRef} className="hidden items-center lg:flex">
+          <div ref={navRef} className="hidden items-center xl:flex">
             <nav aria-label="ناوبری اصلی">
               <ul className="flex items-center gap-0.5">{siteNav.map(renderNavItem)}</ul>
             </nav>
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href={`tel:${siteConfig.contact.phone}`}
-              className="text-jade-deep hover:bg-sage-soft/60 hidden items-center gap-2 rounded-full px-3 py-2 text-[0.78rem] font-medium transition-colors xl:inline-flex"
-            >
-              <Phone aria-hidden="true" className="text-jade size-4" />
-              <span dir="ltr" className="font-mono text-[0.76rem] tracking-tight">
-                {siteConfig.contact.phoneDisplay}
-              </span>
-            </a>
-
             <Link
               href="/booking"
               onClick={() => onNavigate("/booking")}
@@ -446,7 +418,7 @@ export function SiteHeader() {
               aria-expanded={drawerOpen}
               aria-controls="site-mobile-drawer"
               onClick={() => setDrawerOpen(true)}
-              className="burger border-ink/10 bg-paper/70 text-jade-deep flex size-10 flex-col items-center justify-center gap-[5px] rounded-full border lg:hidden"
+              className="burger border-ink/10 bg-paper/70 text-jade-deep flex size-10 flex-col items-center justify-center gap-[5px] rounded-full border xl:hidden"
             >
               <span className="burger-line" />
               <span className="burger-line" />

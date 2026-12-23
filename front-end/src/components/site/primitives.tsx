@@ -173,7 +173,8 @@ export function ButtonAnchor({
 }
 
 /* ------------------------------------------------------------------ *
- *  Reveal wrapper (needs <RevealObserver /> on the page).
+ *  Reveal wrapper — content stays visible; the marker plays a CSS
+ *  entrance animation on mount.
  * ------------------------------------------------------------------ */
 
 export function RevealBlock({

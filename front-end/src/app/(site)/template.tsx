@@ -1,14 +1,14 @@
-import { RevealObserver } from "@/components/site/reveal";
+import { SiteScrollReset } from "@/components/site/scroll-reset";
 
 /**
- * Remounts on every navigation, so the reveal observer re-scans the new page
- * and the CSS page transition plays. Kept as a server component: only the
- * observer is client-side.
+ * Remounts on every navigation: the CSS page transition plays and the scroll
+ * position resets to the top. Kept as a server component — only the scroll
+ * reset is client-side.
  */
 export default function SiteTemplate({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <RevealObserver />
+      <SiteScrollReset />
       <div className="site-page">{children}</div>
     </>
   );

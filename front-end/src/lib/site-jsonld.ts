@@ -8,7 +8,7 @@ export type JsonLdValue =
 export function beautySalonJsonLd(): { [key: string]: JsonLdValue } {
   return {
     "@context": "https://schema.org",
-    "@type": ["BeautySalon", "MedicalBusiness", "LocalBusiness"],
+    "@type": ["MedicalClinic", "LocalBusiness"],
     "@id": absoluteUrl("/#clinic"),
     name: siteConfig.name,
     alternateName: siteConfig.englishName,
@@ -122,7 +122,7 @@ export function serviceJsonLd(service: { title: string; slug: string; summary: s
     serviceType: service.title,
     url: absoluteUrl(`/services/${service.slug}`),
     provider: {
-      "@type": "BeautySalon",
+      "@type": "MedicalClinic",
       name: siteConfig.name,
       url: siteConfig.url,
     },

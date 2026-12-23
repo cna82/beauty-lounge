@@ -125,8 +125,8 @@ export default function AboutPage() {
                   delay={index * 70}
                   className="border-ink/8 bg-paper/70 rounded-[1.1rem] border p-4"
                 >
-                  <span className="number-badge text-champagne text-[0.95rem]">
-                    {String(index + 1).padStart(2, "0")}
+                  <span className="bg-sage-soft text-jade flex size-6 shrink-0 items-center justify-center rounded-full">
+                    <Check aria-hidden="true" className="size-3.5" />
                   </span>
                   <h3 className="display text-jade-deep mt-2 text-[0.88rem]">{principle.title}</h3>
                   <p className="mt-1 text-[0.72rem] leading-6 text-muted-foreground">
